@@ -184,7 +184,7 @@ export default async function ListingReportsPage() {
                   alreadyHidden={hiddenIds.has(row.product_id)}
                 />
                 {!reviewIds.has(row.product_id) && (
-                  <RequestReviewForm productId={row.product_id} defaultReason={FLAG_TO_REVIEW_REASON[row.reason]} compact />
+                  <RequestReviewForm productId={row.product_id} defaultReason={FLAG_TO_REVIEW_REASON[row.reason]} />
                 )}
               </div>
             </div>
