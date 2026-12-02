@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { createServiceRoleClient } from '@/lib/supabase/service-role';
+import { alertAdmin } from '@/lib/admin-alert';
+import { COMPANY_INFO } from '@/lib/company-info';
 import { rateLimit, getClientIdentifier, RATE_LIMITS } from '@/lib/security/rate-limit';
 import { sanitizeString } from '@/lib/security/input-validation';
 
@@ -127,41 +130,38 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Insert feedback
-    const { data: feedback, error: insertError } = await supabase
-      .from('feedback')
-      .insert({
-        user_id: user?.id || null,
-        username: username,
-        message: sanitizedMessage,
-        email: sanitizedEmail,
-        page_url: sanitizedPageUrl,
-        user_agent: sanitizedUserAgent,
-      })
-      .select('id')
-      .single();
-
-    if (insertError) {
-      console.error('Error inserting feedback:', {
-        error: insertError,
-        code: insertError.code,
-        message: insertError.message,
-        details: insertError.details,
-        hint: insertError.hint,
-      });
-
-      // Provide more specific error message
-      let errorMessage = 'Failed to submit feedback';
-      if (insertError.code === '42P01') {
-        errorMessage = 'Feedback system is not set up. Please contact support.';
-      } else if (insertError.code === '42501') {
-        errorMessage = 'Permission denied. Please try again.';
-      } else if (insertError.message) {
-        errorMessage = `Database error: ${insertError.message}`;
-      }
-
-      return NextResponse.json({ error: errorMessage }, { status: 500 });
+    // Insert feedback. Written by the server (service role) so the table
+    // doesn't need to be writable or readable by the public.
+    const service = createServiceRoleClient();
+    const row = {
+      user_id: user?.id || null,
+      username: username,
+      message: sanitizedMessage,
+      email: sanitizedEmail,
+      page_url: sanitizedPageUrl,
+      user_agent: sanitizedUserAgent,
+    };
+    let { data: feedback, error: insertError } = await service.from('feedback').insert(row).select('id').single();
+    if (insertError && /email/i.test(insertError.message ?? '')) {
+      // The email column hasn't been created yet (sql/feedback-admin.sql): save without it.
+      const { email: _omit, ...withoutEmail } = row;
+      void _omit;
+      ({ data: feedback, error: insertError } = await service.from('feedback').insert(withoutEmail).select('id').single());
     }
+
+    if (insertError || !feedback) {
+      console.error('Error inserting feedback:', insertError);
+      return NextResponse.json(
+        { error: 'Sorry, we couldn\'t send your feedback. Please try again in a moment.' },
+        { status: 500 }
+      );
+    }
+
+    // Let the team know right away.
+    await alertAdmin(
+      `New feedback${username ? ` from @${username}` : ''}`,
+      `${sanitizedMessage}\n\n${sanitizedEmail ? `Reply to: ${sanitizedEmail}\n` : ''}${user?.email && user.email !== sanitizedEmail ? `Account email: ${user.email}\n` : ''}Page: ${sanitizedPageUrl ?? 'unknown'}\n\nAll feedback: ${COMPANY_INFO.urls.website}/admin/feedback`
+    );
 
     return NextResponse.json({
       success: true,
