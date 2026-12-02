@@ -165,6 +165,15 @@ export default function PrivacyPolicyPage() {
                 sale of assets
               </li>
             </ul>
+            <p className="text-muted-foreground leading-relaxed mt-4">
+              <strong>No AI training:</strong> We never sell, license, or share your content
+              (including patterns, photos, listings, and reviews) for training AI or
+              machine-learning models. See our{' '}
+              <Link href="/ai-promise" className="underline underline-offset-4">
+                AI promise
+              </Link>
+              .
+            </p>
           </section>
 
           <section>

@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { formatAmountForDisplay } from '@/lib/utils-client';
 import { ProductImageGallery } from '@/components/marketplace/product-image-gallery';
-import { ArrowLeft, ShoppingCart, Heart, ChevronDown, Edit } from 'lucide-react';
+import { ArrowLeft, ShoppingCart, Heart, ChevronDown, Edit, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/auth-context';
 import { useCart } from '@/contexts/cart-context';
 import { useFavorites } from '@/hooks/useFavorites';
@@ -412,6 +412,13 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
               variant="outline"
               size="lg"
             />
+            <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Human-made, and never used to train AI.{' '}
+              <Link href="/ai-promise" className="underline underline-offset-4">
+                Our promise
+              </Link>
+            </p>
           </div>
 
           {/* Description Section */}

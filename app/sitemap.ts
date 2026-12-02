@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/fabric`, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${baseUrl}/marketplace/sell`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/about`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${baseUrl}/ai-promise`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/fees`, changeFrequency: 'yearly', priority: 0.5 },
     { url: `${baseUrl}/marketplace/difficulty-levels`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${baseUrl}/marketplace/watermarking-info`, changeFrequency: 'yearly', priority: 0.4 },

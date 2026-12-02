@@ -7,7 +7,7 @@ export const COMPANY_INFO = {
   // Company Details
   name: "The Pattern's Place",
   shortName: 'TPP',
-  tagline: 'Your destination for unique sewing and crafting patterns from independent creators.',
+  tagline: 'Human-made sewing and crafting patterns from independent designers, never used to train AI.',
 
   // Contact Information
   email: {
