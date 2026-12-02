@@ -1,6 +1,6 @@
 'use client';
 
-import { Scissors } from 'lucide-react';
+import { BadgeCheck, Scissors } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 
@@ -31,6 +31,21 @@ export function SewnSampleBadge({ className }: { className?: string }) {
       title="The designer's photos include a garment sewn from this pattern"
     >
       <Scissors className="h-3 w-3" /> Sewn sample
+    </span>
+  );
+}
+
+/** Shopper-side badge for a sample a person on our team has checked (set by admins after a review). */
+export function VerifiedSampleBadge({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white dark:bg-emerald-500',
+        className
+      )}
+      title="A person on our team checked photos of a real sample made from this pattern"
+    >
+      <BadgeCheck className="h-3 w-3" /> Verified sample
     </span>
   );
 }

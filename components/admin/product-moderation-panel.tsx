@@ -7,6 +7,9 @@ import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/contexts/toast-context';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import Link from 'next/link';
+import { RequestReviewForm } from '@/components/admin/request-review-form';
+import type { ListingReview } from '@/lib/listing-reviews';
 
 const QUICK_REASONS = [
   'AI-generated pattern',
@@ -23,9 +26,11 @@ const QUICK_REASONS = [
 export function ProductModerationPanel({
   productId,
   hidden,
+  review = null,
 }: {
   productId: string;
   hidden: { reason: string; hidden_at: string } | null;
+  review?: ListingReview | null;
 }) {
   const router = useRouter();
   const { showToast } = useToast();
@@ -86,12 +91,26 @@ export function ProductModerationPanel({
   return (
     <div className="mb-4 rounded-lg border border-dashed p-3 text-sm">
       {!open ? (
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-muted-foreground">Admin</span>
-          <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-            <EyeOff className="h-4 w-4 mr-1.5" />
-            Hide listing
-          </Button>
+        <div className="space-y-2">
+          {review && (
+            <p className="rounded-md bg-amber-50 p-2 text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+              In review ({review.status === 'submitted' ? 'proof submitted' : 'waiting for designer'}): hidden
+              from shoppers.{' '}
+              <Link href="/admin/listing-reports" className="underline underline-offset-4">
+                Review it in Listing reports
+              </Link>
+            </p>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-muted-foreground">Admin</span>
+            <div className="flex flex-wrap gap-2">
+              {!review && <RequestReviewForm productId={productId} />}
+              <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+                <EyeOff className="h-4 w-4 mr-1.5" />
+                Hide listing
+              </Button>
+            </div>
+          </div>
         </div>
       ) : (
         <div className="space-y-3">

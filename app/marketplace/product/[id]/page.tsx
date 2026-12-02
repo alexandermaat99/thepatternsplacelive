@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import { ProductDetail } from '@/components/marketplace/product-detail';
 import { ProductModerationPanel } from '@/components/admin/product-moderation-panel';
 import { getProductModeration } from '@/lib/product-moderation';
+import { ListingReviewBanner } from '@/components/marketplace/listing-review-banner';
+import type { ListingReview } from '@/lib/listing-reviews';
 import { getOrderableFabrics } from '@/lib/fabric-catalog';
 import { normalizeFabricRequirements } from '@/lib/fabric-requirements';
 import { notFound } from 'next/navigation';
@@ -172,6 +174,20 @@ export default async function ProductPage({ params }: ProductPageProps) {
     isAdmin = !!viewer?.admin;
   }
   const moderation = isAdmin ? ((await getProductModeration([id])).get(id) ?? null) : null;
+  // Latest review: only the designer and admins can read these (RLS).
+  const isOwner = !!userId && userId === product.user_id;
+  let review: ListingReview | null = null;
+  if (isOwner || isAdmin) {
+    const { data } = await supabase
+      .from('listing_reviews')
+      .select('*')
+      .eq('product_id', id)
+      .order('requested_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    review = (data as ListingReview | null) ?? null;
+  }
+  const activeReview = review && (review.status === 'awaiting_seller' || review.status === 'submitted') ? review : null;
   // "Buy fabric for this pattern": only load inventory when the pattern lists yardage.
   const fabricOptions = normalizeFabricRequirements(product.fabric_requirements)
     ? await getOrderableFabrics()
@@ -188,7 +204,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
         ]}
       />
       <div className="container mx-auto px-4 py-4 sm:py-8">
-        {isAdmin && <ProductModerationPanel productId={id} hidden={moderation} />}
+        {isAdmin && <ProductModerationPanel productId={id} hidden={moderation} review={activeReview} />}
+        {isOwner && review && userId && <ListingReviewBanner review={review} userId={userId} />}
         <ProductDetail product={product} fabricOptions={fabricOptions} />
       </div>
     </>
