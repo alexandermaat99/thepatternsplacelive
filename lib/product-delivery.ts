@@ -240,6 +240,7 @@ export async function deliverProductToCustomer(
     const emailResult = await sendProductDeliveryEmail({
       customerEmail: buyerEmail,
       customerName: buyerName,
+      productId: product.id,
       productTitle: product.title,
       productDescription: product.description || undefined,
       sellerName,

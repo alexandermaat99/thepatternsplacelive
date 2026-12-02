@@ -6,6 +6,7 @@ import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { Resend } from 'resend';
 import { watermarkPDF, isPDF } from '@/lib/watermark';
 import { COMPANY_INFO } from './company-info';
+import { escapeHtml, previewText, productPageUrl, PURCHASES_URL } from './email-format';
 
 interface PurchaseEmailData {
   orderId: string;
@@ -97,6 +98,9 @@ export async function sendPurchaseEmail(
   }
 
   // Send email with updated template matching sendProductDeliveryEmail
+  const description = data.productDescription ? previewText(data.productDescription) : null;
+  const productUrl = productPageUrl(data.productId);
+
   const emailHtml = `
 <!DOCTYPE html>
 <html>
@@ -130,9 +134,10 @@ export async function sendPurchaseEmail(
               
               <!-- Product Info Card -->
               <div style="background: linear-gradient(135deg, ${brandColorLight}10 0%, ${brandColorLight}05 100%); padding: 24px; border-radius: 8px; margin: 30px 0; border-left: 4px solid ${brandColor};">
-                <h2 style="margin: 0 0 12px 0; color: ${brandColorDark}; font-size: 22px; font-weight: 600;">${data.productTitle}</h2>
-                ${data.productDescription ? `<p style="margin: 0 0 12px 0; color: #666; font-size: 14px; line-height: 1.5;">${data.productDescription.substring(0, 200)}${data.productDescription.length > 200 ? '...' : ''}</p>` : ''}
-                ${data.sellerName ? `<p style="margin: 0; color: #888; font-size: 13px;">Sold by: <strong>${data.sellerName}</strong></p>` : ''}
+                <h2 style="margin: 0 0 12px 0; color: ${brandColorDark}; font-size: 22px; font-weight: 600;">${escapeHtml(data.productTitle)}</h2>
+                ${description ? `<p style="margin: 0 0 12px 0; color: #666; font-size: 14px; line-height: 1.5;">${escapeHtml(description.text)}</p>` : ''}
+                <p style="margin: 0 0 12px 0; font-size: 14px;"><a href="${productUrl}" style="color: ${brandColorDark}; font-weight: 600; text-decoration: none;">${description?.truncated ? 'Read the full description' : 'View the pattern'} &rarr;</a></p>
+                ${data.sellerName ? `<p style="margin: 0; color: #888; font-size: 13px;">Sold by: <strong>${escapeHtml(data.sellerName)}</strong></p>` : ''}
               </div>
               
               <!-- Files Notice -->
@@ -161,7 +166,7 @@ export async function sendPurchaseEmail(
                   <strong>Order ID:</strong> <code style="background: #f5f5f5; padding: 4px 8px; border-radius: 4px; font-family: monospace; font-size: 13px;">${data.orderId}</code>
                 </p>
                 <p style="margin: 0; font-size: 14px; color: #666;">
-                  You can also access your files anytime from your account.
+                  You can also access your files anytime from <a href="${PURCHASES_URL}" style="color: ${brandColorDark}; font-weight: 600; text-decoration: none;">your purchases</a>.
                 </p>
               </div>
               
@@ -207,7 +212,7 @@ Hello${data.buyerName ? ` ${data.buyerName}` : ''},
 Your purchase has been completed successfully! You can find your digital product files attached to this email.
 
 Product: ${data.productTitle}
-${data.productDescription ? `${data.productDescription.substring(0, 200)}${data.productDescription.length > 200 ? '...' : ''}\n` : ''}
+${description ? `${description.text}\n` : ''}${productUrl}\n
 ${data.sellerName ? `Sold by: ${data.sellerName}\n` : ''}
 Order ID: ${data.orderId}
 
@@ -216,7 +221,7 @@ Your files are attached to this email. Note: Your email address is embedded in t
 LICENSE & USAGE TERMS:
 You are the only person authorized to use this pattern. Creating patterns requires significant time, skill, and effort from the designer. This pattern is licensed for your personal use only. Please respect the designer's hard work by not sharing, distributing, or reselling this pattern.
 
-You can also access your files anytime from your account.
+You can also access your files anytime: ${PURCHASES_URL}
 
 If you have any questions or issues, please contact us at ${COMPANY_INFO.email.support}${data.sellerName ? ' or the seller directly.' : '.'}
 
