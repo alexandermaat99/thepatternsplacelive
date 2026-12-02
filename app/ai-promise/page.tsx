@@ -43,7 +43,7 @@ const PROMISES = [
   {
     icon: Ban,
     title: "AI-generated patterns aren't allowed",
-    body: 'Every pattern here is made by a person. We review listings, check uploaded photos for AI labels, and act on reports from shoppers.',
+    body: "Our rules only allow patterns made by people. There's no foolproof way to spot AI, but we review listings, check uploaded photos for AI labels, and look into every report from shoppers.",
   },
   {
     icon: Lock,
@@ -64,7 +64,7 @@ const FAQ = [
   },
   {
     q: 'Are AI-generated patterns allowed?',
-    a: "No. Only human-made patterns can be listed. We review listings and act on reports, and anything that turns out to be AI-generated is removed.",
+    a: "No. Our rules only allow human-made patterns. There's no foolproof way to tell whether a pattern was made with AI, so we can't promise to catch everything, but we do our best: we review listings, look into every report, and take down listings we believe are AI-generated.",
   },
   {
     q: 'Can bots copy my listing from the public site?',

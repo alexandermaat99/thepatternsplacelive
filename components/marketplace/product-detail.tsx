@@ -414,7 +414,7 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
             />
             <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Human-made, and never used to train AI.{' '}
+              Never sold or used to train AI.{' '}
               <Link href="/ai-promise" className="underline underline-offset-4">
                 Our promise
               </Link>
