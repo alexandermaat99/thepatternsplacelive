@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { ShieldCheck } from 'lucide-react';
 import { COMPANY_INFO } from '@/lib/company-info';
 
 const SIGN_UP_URL = '/auth/sign-up?redirect=/marketplace/sell';
@@ -32,6 +33,9 @@ export function SellLanding() {
           knitting, crochet, and other crafting patterns. List your designs as instant downloads and
           keep doing what you love.
         </p>
+        <p className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5 text-sm font-medium text-rose-900 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-100">
+          <ShieldCheck className="h-4 w-4" /> Your patterns are never sold or used to train AI
+        </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
           <Button asChild size="lg">
             <Link href={SIGN_UP_URL}>Start selling</Link>
@@ -40,6 +44,22 @@ export function SellLanding() {
             <Link href={LOG_IN_URL}>Log in</Link>
           </Button>
         </div>
+      </section>
+
+      <section className="space-y-3 rounded-2xl border bg-gradient-to-br from-rose-50 via-background to-background p-6 dark:from-rose-950/30">
+        <h2 className="text-2xl font-semibold">Your work is never used to train AI</h2>
+        <p className="text-muted-foreground">
+          We will never sell, license or share your patterns, files, photos or listings for AI
+          training, and we don&apos;t train AI on them ourselves. It&apos;s written into our{' '}
+          <Link href="/terms#no-ai-training" className="underline underline-offset-4">
+            Terms of Service
+          </Link>
+          . Your PDFs are stored privately and only go to buyers, and our site asks AI training
+          crawlers to stay out.
+        </p>
+        <Link href="/ai-promise" className="inline-block text-sm font-medium underline underline-offset-4">
+          Read our AI promise
+        </Link>
       </section>
 
       <section className="space-y-4">
@@ -61,7 +81,7 @@ export function SellLanding() {
         <h2 className="text-2xl font-semibold">Fees</h2>
         <p className="text-muted-foreground">
           Listing is free, and there are never ad fees. Your first{' '}
-          {COMPANY_INFO.fees.freeSalesCount} sales have no platform fee, so you only pay payment
+          {COMPANY_INFO.fees.freeSalesCount}{' '}sales have no platform fee, so you only pay payment
           processing. After that it&apos;s a flat{' '}
           {COMPANY_INFO.fees.transactionFeePercent * 100}% platform fee plus processing. Free
           patterns don&apos;t need payout setup at all.{' '}

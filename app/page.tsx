@@ -17,7 +17,7 @@ const HOME_TITLE = `Indie Sewing & Knitting Patterns | ${COMPANY_INFO.name}`;
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
   description:
-    'Indie sewing and knitting patterns from independent designers, plus curated deadstock fabric to sew them. Instant PDF downloads. AI-generated patterns aren\'t allowed.',
+    'Human-made sewing and knitting patterns from independent designers, never used to train AI. Instant PDF downloads, plus curated deadstock fabric to sew them.',
   openGraph: {
     title: HOME_TITLE,
     description: 'Discover modern sewing and crafting patterns from independent designers.',
@@ -65,7 +65,7 @@ export default function Home() {
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
             <div className="space-y-6">
               <div className="inline-flex items-center rounded-full border bg-background/80 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur-sm">
-                Independent designers · PDF patterns · Human-made
+                Independent designers · Human-made · Never used to train AI
               </div>
               <div className="space-y-4">
                 <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
@@ -76,8 +76,12 @@ export default function Home() {
                 </h1>
                 <p className="max-w-xl text-base text-muted-foreground sm:text-lg">
                   Sewing and knitting patterns from independent designers, and curated deadstock
-                  fabric to sew them in. AI-generated patterns aren&apos;t allowed, and we review
-                  listings.
+                  fabric to sew them in. AI-generated patterns aren&apos;t allowed, and designers&apos;
+                  work is{' '}
+                  <a href="/ai-promise" className="font-medium text-foreground underline underline-offset-4">
+                    never sold or used to train AI
+                  </a>
+                  .
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
@@ -99,7 +103,7 @@ export default function Home() {
                 <span className="h-1 w-1 rounded-full bg-muted-foreground/60" />
                 <span>Curated deadstock fabric</span>
                 <span className="h-1 w-1 rounded-full bg-muted-foreground/60" />
-                <span>Secure checkout</span>
+                <span>No AI training, ever</span>
               </div>
             </div>
 

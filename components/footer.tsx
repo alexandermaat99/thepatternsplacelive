@@ -107,6 +107,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/ai-promise"
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  No AI training
+                </Link>
+              </li>
+              <li>
+                <Link
                   href={COMPANY_INFO.urls.privacy}
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >

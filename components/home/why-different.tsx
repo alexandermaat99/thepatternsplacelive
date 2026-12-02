@@ -6,7 +6,7 @@ const POINTS = [
   {
     icon: HandHeart,
     title: 'Designers come first',
-    body: 'No listing fees. Designers keep the rights to their work and sell anywhere else too.',
+    body: 'No listing fees. Designers keep the rights to their work, and it’s never sold or used to train AI.',
     chip: 'bg-rose-100 text-rose-500 dark:bg-rose-950 dark:text-rose-300',
   },
   {

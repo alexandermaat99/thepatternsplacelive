@@ -44,7 +44,7 @@ export async function generateMetadata({
   return {
     title: 'Marketplace',
     description:
-      'Browse and discover unique sewing and crafting patterns from independent creators. Find digital patterns for your next project.',
+      'Browse human-made sewing, knitting and crochet patterns from independent designers. Instant PDF downloads, never used to train AI.',
     robots: hasSearchParams
       ? {
           index: false,

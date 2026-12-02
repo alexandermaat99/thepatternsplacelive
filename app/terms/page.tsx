@@ -182,6 +182,18 @@ export default function TermsOfServicePage() {
               uploading content, you grant us a non-exclusive license to display and distribute your
               content through our platform.
             </p>
+            <p id="no-ai-training" className="text-muted-foreground leading-relaxed mt-4 scroll-mt-24">
+              <strong>No AI training:</strong> We will never sell, license, or share sellers&apos;
+              patterns, pattern files, photos, listing content, or reviews with any third party for
+              the purpose of training artificial intelligence or machine-learning models, and we
+              will not use them to train AI models ourselves. The license above covers displaying and
+              delivering your content to shoppers only. If {COMPANY_INFO.name} is ever sold or
+              merged, this commitment continues to apply to your content. Learn more on our{' '}
+              <Link href="/ai-promise" className="underline underline-offset-4">
+                AI promise
+              </Link>{' '}
+              page.
+            </p>
           </section>
 
           <section>

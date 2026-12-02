@@ -103,6 +103,13 @@ export function HomeSellCta() {
                 <strong>Your first {fees.freeSalesCount} sales are platform-fee free.</strong>
               </li>
               <li className="rounded-xl border bg-background p-4">
+                <strong>Never used to train AI.</strong> We&apos;ll never sell or share your patterns,
+                photos or listings for AI training. It&apos;s in our terms.{' '}
+                <Link href="/ai-promise" className="underline underline-offset-4">
+                  Our AI promise
+                </Link>
+              </li>
+              <li className="rounded-xl border bg-background p-4">
                 <strong>Human-made only.</strong> AI-generated patterns aren&apos;t allowed, and we
                 review listings, so your work isn&apos;t buried under them.
               </li>

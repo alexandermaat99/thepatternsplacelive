@@ -8,16 +8,16 @@ import { Metadata } from 'next';
 import { COMPANY_INFO } from '@/lib/company-info';
 
 export const metadata: Metadata = {
-  title: 'Sell Your Sewing Patterns',
+  title: 'Sell Sewing Patterns, Never Used to Train AI',
   description:
-    'Sell your original sewing, knitting, and crochet patterns as digital downloads. Free to list, no platform fees on your first 5 sales, and payouts straight to your bank.',
+    "Sell your sewing, knitting and crochet patterns where they're never sold or used to train AI. Human-made only, free to list, no platform fees on your first 5 sales.",
   alternates: {
     canonical: `${COMPANY_INFO.urls.website}/marketplace/sell`,
   },
   openGraph: {
-    title: `Sell Your Sewing Patterns | ${COMPANY_INFO.name}`,
+    title: `Sell Sewing Patterns, Never Used to Train AI | ${COMPANY_INFO.name}`,
     description:
-      'Sell your original sewing, knitting, and crochet patterns as digital downloads. Free to list, no platform fees on your first 5 sales.',
+      "Sell your sewing, knitting and crochet patterns where they're never sold or used to train AI. Human-made only and free to list.",
     url: `${COMPANY_INFO.urls.website}/marketplace/sell`,
     type: 'website',
     images: ['/opengraph-image.png'],
