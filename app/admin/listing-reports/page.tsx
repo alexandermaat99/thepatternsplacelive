@@ -128,7 +128,12 @@ export default async function ListingReportsPage() {
                       <span className="font-medium">Designer&apos;s note:</span> {r.seller_note}
                     </p>
                   )}
-                  <ListingReviewActions reviewId={r.id} hasProof={r.proof_images.length > 0} />
+                  <ListingReviewActions
+                    reviewId={r.id}
+                    hasProof={r.proof_images.length > 0}
+                    waiting={r.status === 'awaiting_seller'}
+                    overdue={overdue}
+                  />
                 </div>
               );
             })}
