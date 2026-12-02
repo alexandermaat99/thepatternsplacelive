@@ -1,7 +1,7 @@
 'use client';
 
 import { FoundingDesignerBadge } from '@/components/marketplace/founding-designer-badge';
-import { SewnSampleBadge } from '@/components/marketplace/sewn-sample';
+import { SewnSampleBadge, VerifiedSampleBadge } from '@/components/marketplace/sewn-sample';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
@@ -42,6 +42,7 @@ interface Product {
   }>;
   is_free?: boolean;
   sewn_sample?: boolean | null;
+  sample_verified?: boolean | null;
 }
 
 interface ProductCardProps {
@@ -236,7 +237,11 @@ export function ProductCard({
               )}
             </p>
           )}
-          {product.sewn_sample && <SewnSampleBadge className="mt-2" />}
+          {product.sample_verified ? (
+            <VerifiedSampleBadge className="mt-2" />
+          ) : (
+            product.sewn_sample && <SewnSampleBadge className="mt-2" />
+          )}
         </CardHeader>
       </Link>
 

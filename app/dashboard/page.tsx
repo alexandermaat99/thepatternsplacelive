@@ -86,6 +86,15 @@ export default async function DashboardPage() {
     .eq('user_id', user.id);
   const hasListedProducts = (productCount ?? 0) >= 1;
 
+  // Listings an admin has asked this designer to send proof for (RLS: own listings only).
+  const { data: reviewsNeedingAction } = hasListedProducts
+    ? await supabase
+        .from('listing_reviews')
+        .select('id, product_id, respond_by, products!inner(title, user_id)')
+        .eq('status', 'awaiting_seller')
+        .eq('products.user_id', user.id)
+    : { data: [] };
+
   // Fetch earnings data if user can sell
   let earningsData = {
     thisMonthNet: 0,
@@ -148,6 +157,33 @@ export default async function DashboardPage() {
         </div>
         <SignOutButton />
       </div>
+
+      {(reviewsNeedingAction?.length ?? 0) > 0 && (
+        <Card className="mb-6 border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950">
+          <CardContent className="pt-6 space-y-2 text-sm text-amber-950 dark:text-amber-100">
+            <h3 className="font-semibold">
+              {reviewsNeedingAction!.length === 1
+                ? 'A listing needs your attention'
+                : `${reviewsNeedingAction!.length} listings need your attention`}
+            </h3>
+            <p>
+              We&apos;ve asked for a photo or two to confirm{' '}
+              {reviewsNeedingAction!.length === 1 ? 'this listing is' : 'these listings are'} human-made.
+              Until then {reviewsNeedingAction!.length === 1 ? "it's" : "they're"} hidden from shoppers.
+            </p>
+            <ul className="list-disc pl-5">
+              {reviewsNeedingAction!.map(r => (
+                <li key={r.id}>
+                  <Link href={`/marketplace/product/${r.product_id}`} className="font-medium underline underline-offset-4">
+                    {(r.products as unknown as { title: string }).title}
+                  </Link>{' '}
+                  (respond by {new Date(r.respond_by).toLocaleDateString()})
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Platform fee waiver banner: Founding Designer waiver or first free sales */}
       {(activeWaiverUntil || (hasSellerIntent && freeSalesLeft > 0)) && (

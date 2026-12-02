@@ -25,7 +25,7 @@ import { ProductFilesDownload } from '@/components/marketplace/product-files-dow
 import { EditProductModal } from '@/components/edit-product-modal';
 import { ProductReviews } from '@/components/marketplace/product-reviews';
 import { ShareButton } from '@/components/marketplace/share-button';
-import { SewnSampleBadge } from '@/components/marketplace/sewn-sample';
+import { SewnSampleBadge, VerifiedSampleBadge } from '@/components/marketplace/sewn-sample';
 import { ReportListingButton } from '@/components/marketplace/report-listing-button';
 import { Download } from 'lucide-react';
 
@@ -60,6 +60,7 @@ interface Product {
   }>;
   is_free?: boolean;
   sewn_sample?: boolean | null;
+  sample_verified?: boolean | null;
 }
 
 interface ProductDetailProps {
@@ -357,7 +358,11 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
                   {getDifficultyLabel(product.difficulty)}
                 </Badge>
               )}
-              {product.sewn_sample && <SewnSampleBadge className="text-sm px-2.5 py-0.5" />}
+              {product.sample_verified ? (
+                <VerifiedSampleBadge className="text-sm px-2.5 py-0.5" />
+              ) : (
+                product.sewn_sample && <SewnSampleBadge className="text-sm px-2.5 py-0.5" />
+              )}
             </div>
           </div>
 

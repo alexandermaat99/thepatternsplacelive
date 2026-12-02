@@ -154,6 +154,13 @@ export default function TermsOfServicePage() {
               not liable for any loss of sales or other damages resulting from a listing being
               hidden or removed.
             </p>
+            <p className="text-muted-foreground leading-relaxed mt-4">
+              If a listing is flagged (for example, as possibly AI-generated or not yours to sell),
+              we may place it in review and ask you for proof, such as photos of a sample made from
+              the pattern or work-in-progress files. While a listing is in review it is hidden from
+              shoppers; past buyers keep access. If you don&apos;t respond within 14 days, or the
+              proof doesn&apos;t satisfy us, the listing may stay hidden or be removed.
+            </p>
           </section>
 
           <section>
