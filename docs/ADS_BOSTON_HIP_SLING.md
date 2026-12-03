@@ -14,7 +14,9 @@ Listing: [Boston Hip Sling Sewing Pattern](https://www.thepatternsplace.com/mark
 
 ## 1. Before you start
 
-**Message Avery.** It's quick, and it covers the photos plus a fix to her listing:
+✅ **Avery said OK to using her listing photos** (Dec 2026).
+
+The message that was sent, for reference:
 
 > Hi Avery! I'm Alex from The Pattern's Place, thank you so much for listing the Boston Hip Sling with us! We'd love to run ads for it on Instagram and Facebook (at our cost, as one of our Founding Designers). Is it okay if we use your listing photos and tag @averyjunetaylor and #bostonhipsling? Also, small thing: your description mentions "your Etsy purchase". On our site, buyers get the PDF by email right after checkout, if you want to tweak that line!
 
@@ -35,10 +37,10 @@ Her listing has 9 square photos. The babies' faces are covered with stars, which
 | 3 | Collage: front, back and flat-lay of the sling | **Yes. Card 3.** |
 | 4 | "Multi-use loop! Clip on a binky, sunglasses + more" | **Yes. Card 4.** |
 | 5 | Pink "Material requirements" text card | No. Too much text for an ad. |
-| 6–8 | Grids of slings sewn by her pattern testers, tagged by handle | **Only with her OK.** They're great proof, but they show other people and their kids. Use one as the last card only if Avery confirms her testers agreed. |
+| 6–8 | Grids of slings sewn by her pattern testers, tagged by handle | **Optional.** Avery approved her listing photos. These also show her testers and their kids, so to be safe, use one only if she confirms her testers are fine with ads too. |
 | 9 | Black-and-white photo of Avery with her machine: "follow me @averyjunetaylor" | Optional last card. It humanizes the ad. |
 
-**Recommended carousel:** photos 1, 2, 3, 4 (+ 6 if Avery says yes).
+**Final carousel:** photos 1, 2, 3, 4, and optionally 9 as the last card (Avery with her sewing machine). Download them from the listing page: open each photo and save it.
 
 ## 3. Keep the ad within Meta's rules
 
