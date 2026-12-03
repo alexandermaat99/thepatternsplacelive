@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     ? product.image_url.startsWith('http')
       ? product.image_url
       : `${COMPANY_INFO.urls.website}${product.image_url}`
-    : `${COMPANY_INFO.urls.website}/opengraph-image.png`;
+    : `${COMPANY_INFO.urls.website}/opengraph-image.png?v=2`;
 
   return {
     title: product.title,

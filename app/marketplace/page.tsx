@@ -74,7 +74,7 @@ export async function generateMetadata({
         'Browse and discover unique sewing and crafting patterns from independent creators.',
       url: baseUrl,
       type: 'website',
-      images: ['/opengraph-image.png'],
+      images: ['/opengraph-image.png?v=2'],
     },
     alternates: {
       canonical: baseUrl,

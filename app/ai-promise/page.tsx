@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: URL,
     type: 'website',
-    images: ['/opengraph-image.png'],
+    images: ['/opengraph-image.png?v=2'],
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
 };

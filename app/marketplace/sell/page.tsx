@@ -20,7 +20,7 @@ export const metadata: Metadata = {
       "Sell your sewing, knitting and crochet patterns where they're never sold or used to train AI. Human-made only and free to list.",
     url: `${COMPANY_INFO.urls.website}/marketplace/sell`,
     type: 'website',
-    images: ['/opengraph-image.png'],
+    images: ['/opengraph-image.png?v=2'],
   },
   robots: {
     // Logged-out visitors (and search engines) see the sell landing page;
