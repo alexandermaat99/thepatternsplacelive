@@ -18,7 +18,7 @@ export const metadata: Metadata = {
       "Learn about our transparent fee structure for sellers. See how fees are calculated and what you'll receive from each sale.",
     url: `${COMPANY_INFO.urls.website}/fees`,
     type: 'website',
-    images: ['/opengraph-image.png'],
+    images: ['/opengraph-image.png?v=2'],
   },
   robots: {
     index: true,

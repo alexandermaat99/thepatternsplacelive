@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: `${COMPANY_INFO.urls.website}/opengraph-image.png`,
+        url: `${COMPANY_INFO.urls.website}/opengraph-image.png?v=2`,
         width: 1200,
         height: 630,
         alt: COMPANY_INFO.name,
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: HOME_TITLE,
     description: 'Discover modern sewing and crafting patterns from independent designers.',
-    images: [`${COMPANY_INFO.urls.website}/twitter-image.png`],
+    images: [`${COMPANY_INFO.urls.website}/twitter-image.png?v=2`],
   },
   alternates: {
     canonical: `${COMPANY_INFO.urls.website}/`,

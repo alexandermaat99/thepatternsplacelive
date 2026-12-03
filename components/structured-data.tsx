@@ -28,7 +28,7 @@ export function ProductStructuredData({ product }: ProductStructuredDataProps) {
     ? product.image_url.startsWith('http')
       ? product.image_url
       : `${baseUrl}${product.image_url}`
-    : `${baseUrl}/opengraph-image.png`;
+    : `${baseUrl}/opengraph-image.png?v=2`;
 
   const sellerName = product.profiles?.full_name || product.profiles?.username || 'Creator';
   const categories =

@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     description: COMPANY_INFO.tagline,
     images: [
       {
-        url: '/opengraph-image.png',
+        url: '/opengraph-image.png?v=2',
         width: 1200,
         height: 630,
         alt: COMPANY_INFO.name,
@@ -86,7 +86,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: COMPANY_INFO.name,
     description: COMPANY_INFO.tagline,
-    images: ['/twitter-image.png'],
+    images: ['/twitter-image.png?v=2'],
     creator: COMPANY_INFO.social.twitter
       ? `@${COMPANY_INFO.social.twitter.split('/').pop()}`
       : undefined,

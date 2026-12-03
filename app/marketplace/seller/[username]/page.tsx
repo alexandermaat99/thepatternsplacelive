@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: SellerPageProps): Promise<Met
   // Use seller's avatar if available, otherwise fall back to default OG image
   const ogImage = profile.avatar_url 
     ? profile.avatar_url 
-    : `${COMPANY_INFO.urls.website}/opengraph-image.png`;
+    : `${COMPANY_INFO.urls.website}/opengraph-image.png?v=2`;
 
   return {
     title: `${sellerName} - Seller Profile`,
