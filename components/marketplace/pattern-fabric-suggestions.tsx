@@ -58,23 +58,28 @@ export function PatternFabricSuggestions({
           </Link>
         </p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-2 gap-3">
           {suggestions.map(({ fabric, yards, total }) => {
             const already = inCart(fabric.baseSku);
+            const href = `/fabric/${encodeURIComponent(fabric.baseSku)}`;
             return (
-              <li key={fabric.baseSku} className="flex gap-3 rounded-lg border p-3">
-                <Link href={`/fabric/${encodeURIComponent(fabric.baseSku)}`} className="shrink-0">
-                  {fabric.photoUrl ? (
-                    <Image src={fabric.photoUrl} alt={fabric.name} width={80} height={80} quality={85} className="h-20 w-20 rounded-md object-cover" />
-                  ) : (
-                    <div className="h-20 w-20 rounded-md bg-muted" />
-                  )}
+              <li key={fabric.baseSku} className="flex flex-col rounded-lg border p-2.5">
+                <Link href={href} className="block">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-muted">
+                    {fabric.photoUrl && (
+                      <Image
+                        src={fabric.photoUrl}
+                        alt={fabric.name}
+                        fill
+                        sizes="(max-width: 1023px) 45vw, 220px"
+                        quality={85}
+                        className="object-cover"
+                      />
+                    )}
+                  </div>
                 </Link>
-                <div className="min-w-0 flex-1 space-y-1">
-                  <Link
-                    href={`/fabric/${encodeURIComponent(fabric.baseSku)}`}
-                    className="block truncate text-sm font-medium hover:underline"
-                  >
+                <div className="mt-2 flex flex-1 flex-col gap-1">
+                  <Link href={href} className="line-clamp-2 text-sm font-medium leading-snug hover:underline">
                     {fabric.name}
                   </Link>
                   <p className="text-xs text-muted-foreground">
@@ -82,18 +87,21 @@ export function PatternFabricSuggestions({
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
-                  <p className="text-sm">
+                  <p className="mt-auto pt-1 text-sm">
                     <strong>{formatYardage(yards)}</strong> · {formatCents(Math.round(total * 100))}
                   </p>
                   {already >= yards ? (
-                    <Link href="/cart" className="inline-flex items-center gap-1 text-xs font-medium text-green-700 dark:text-green-400">
-                      <Check className="h-3.5 w-3.5" /> In your cart · View cart
+                    <Link
+                      href="/cart"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-green-700 dark:text-green-400"
+                    >
+                      <Check className="h-3.5 w-3.5" /> In your cart
                     </Link>
                   ) : (
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-7 text-xs"
+                      className="h-8 w-full text-xs"
                       onClick={() =>
                         add(
                           {
@@ -107,7 +115,7 @@ export function PatternFabricSuggestions({
                         )
                       }
                     >
-                      <ShoppingBag className="h-3.5 w-3.5 mr-1" /> Add {formatYardage(yards)} to cart
+                      <ShoppingBag className="h-3.5 w-3.5 mr-1" /> Add {formatYardage(yards)}
                     </Button>
                   )}
                 </div>
@@ -117,8 +125,9 @@ export function PatternFabricSuggestions({
         </ul>
       )}
       <p className="text-xs text-muted-foreground">
-        Yardage is adjusted for each fabric&apos;s width and rounded up to the nearest ¼ yd. Allow a
-        little extra for matching stripes, plaids, or one-way prints.
+        Amounts match what the pattern calls for, with extra for fabrics narrower than the
+        pattern&apos;s, rounded up to the nearest ¼ yd. Allow a little more for matching stripes,
+        plaids, or one-way prints.
       </p>
     </section>
   );
