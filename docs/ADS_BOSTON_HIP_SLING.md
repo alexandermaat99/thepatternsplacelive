@@ -1,32 +1,54 @@
 # Running ads for the Boston Hip Sling
 
-Listing: [Boston Hip Sling Sewing Pattern](https://www.thepatternsplace.com/marketplace/product/1813d350-63f6-4dfd-b6ee-deb197dd826f) by @contactaveryjune (Founding Designer).
+Listing: [Boston Hip Sling Sewing Pattern](https://www.thepatternsplace.com/marketplace/product/1813d350-63f6-4dfd-b6ee-deb197dd826f) by **Avery June Taylor** (@contactaveryjune on the site, **@averyjunetaylor** on Instagram and TikTok). She's a Founding Designer.
 
-- **Price:** $13.99 PDF pattern, intermediate.
-- **Sizing:** caregiver sizes XS–XL; child 15–35 lb.
-- **Listing:** 9 photos and a "Sewn sample" badge.
-- **Fabric:** the listing gives yardage (1.25 yd of 45" woven), so shoppers see **"Buy fabric for this pattern"** on the page.
+**What's in the pattern** (from her listing):
+- **Price:** $13.99 PDF, "Confident Beginner".
+- **Fit:** caregivers XS–XL, toddlers 15–35 lb.
+- **Features:** two adjustable straps, an optional ruffle, and a multi-use loop for a binky or sunglasses.
+- **Files:** step-by-step photo instructions, a **video tutorial**, and print files in US Letter, A4 and A0.
+- **Fabric:** 1 yd (no ruffle) or 1¼ yd (with ruffle) of 44–45" woven. She recommends quilting cotton, cotton, linen, canvas, denim or twill. Our in-stock poplins fit, and the listing already offers **"Buy fabric for this pattern"** at 1¼ yd.
+- **Her hashtag:** **#bostonhipsling**.
 
-This is a good ad candidate. It solves a clear problem for a specific group (parents carrying a toddler on their hip), it's priced higher than most patterns, and visitors can add fabric to the same order. **Plan to spend about $70–100.**
+**Why it's a strong ad:** it solves a clear problem for a specific group (parents carrying a toddler on their hip). Her listing photos are already ad-ready, the price is higher than most patterns, and her pattern testers' makes show lots of real people have sewn it. **Plan to spend about $70–100.**
 
-## 1. Before you start (10 minutes)
+## 1. Before you start
 
-- [ ] **Message the designer.** Say you're running an ad for the Boston Hip Sling, ask if you can use their listing photos, and get their Instagram handle so you can tag them. They'll probably share it, which is free reach.
-- [ ] **Pick your best 3–5 photos.** A parent wearing the sling with a toddler on their hip works best as the first image, followed by close-ups of the finished sling.
-- [ ] **Check you have:**
-  - a Facebook Page and an Instagram professional account, linked together;
-  - a Meta ad account with a payment card (business.facebook.com → Settings).
+**Message Avery.** It's quick, and it covers the photos plus a fix to her listing:
 
-## 2. Keep the ad within Meta's rules
+> Hi Avery! I'm Alex from The Pattern's Place, thank you so much for listing the Boston Hip Sling with us! We'd love to run ads for it on Instagram and Facebook (at our cost, as one of our Founding Designers). Is it okay if we use your listing photos and tag @averyjunetaylor and #bostonhipsling? Also, small thing: your description mentions "your Etsy purchase". On our site, buyers get the PDF by email right after checkout, if you want to tweak that line!
 
-This pattern is for an item that holds a child, so Meta reviews these ads more strictly, and the wording matters.
+**Optional extra to ask her:** in the listing's "Fabric needed" section, list two rows, "No ruffle: 1 yd" and "With ruffle: 1¼ yd". Shoppers would then get a size picker on the fabric suggestions.
 
-- **Don't make safety claims.** Avoid words like "safe", "secure", "tested" or "certified". Talk about comfort and convenience instead.
-- **Keep the designer's note.** The listing says *"This is not intended to be a hands free carrier."* Don't describe it as hands-free in the ad.
-- **Say what it is:** a sewing pattern to make your own hip sling. You're selling instructions, not a finished carrier.
+**Check you have:**
+- [ ] a Facebook Page and an Instagram professional account, linked together;
+- [ ] a Meta ad account with a payment card (business.facebook.com → Settings).
+
+## 2. Which photos to use
+
+Her listing has 9 square photos. The babies' faces are covered with stars, which is ideal for ads.
+
+| # | Photo | Use it? |
+|---|---|---|
+| 1 | **Cover:** Avery wearing the rainbow plaid sling with her toddler, title text | **Yes. First card.** |
+| 2 | Full-length shot: "One size fits XS–XL, child weight 15–35 lb" | **Yes. Card 2.** |
+| 3 | Collage: front, back and flat-lay of the sling | **Yes. Card 3.** |
+| 4 | "Multi-use loop! Clip on a binky, sunglasses + more" | **Yes. Card 4.** |
+| 5 | Pink "Material requirements" text card | No. Too much text for an ad. |
+| 6–8 | Grids of slings sewn by her pattern testers, tagged by handle | **Only with her OK.** They're great proof, but they show other people and their kids. Use one as the last card only if Avery confirms her testers agreed. |
+| 9 | Black-and-white photo of Avery with her machine: "follow me @averyjunetaylor" | Optional last card. It humanizes the ad. |
+
+**Recommended carousel:** photos 1, 2, 3, 4 (+ 6 if Avery says yes).
+
+## 3. Keep the ad within Meta's rules
+
+This pattern makes an item that holds a child, so Meta reviews these ads more strictly. Avery's listing already carries a safety disclaimer; match it:
+- **No safety claims.** Avoid "safe", "secure", "tested", "certified" and "load-bearing". Her listing notes the weight range "is not a tested or certified weight rating".
+- **Never call it hands-free.** Her listing says *"This is not intended to be a hands free carrier."*
+- **Sell the pattern:** say "sewing pattern" and "sew your own". You're selling instructions, not a finished carrier.
 - **If the ad is rejected:** edit the text and resubmit, or request a review in Ads Manager.
 
-## 3. Your ad link
+## 4. Your ad link
 
 Use this exact link, so Google Analytics can show what the ad brought in:
 
@@ -36,7 +58,7 @@ https://www.thepatternsplace.com/marketplace/product/1813d350-63f6-4dfd-b6ee-deb
 
 For Pinterest, change `utm_source=meta` to `utm_source=pinterest`.
 
-## 4. Create the ad in Meta Ads Manager
+## 5. Create the ad in Meta Ads Manager
 
 Go to [adsmanager.facebook.com](https://adsmanager.facebook.com).
 
@@ -45,31 +67,32 @@ Go to [adsmanager.facebook.com](https://adsmanager.facebook.com).
    - Conversion location: **Website**. Optimize for **Landing page views**.
    - Budget: **daily, $10–14, for 7 days**, with an end date so it can't keep running.
    - Location: **United States**. Ages: **22–45**, which covers most parents of toddlers.
-   - Audience: start with Advantage+. To steer it, add interests like *Sewing, Babywearing, Toddlers, Parenting, Handmade, Quilting*. If Meta offers a "Parents with toddlers" demographic, add it.
+   - Audience: start with Advantage+. To steer it, add interests like *Sewing, Quilting, Babywearing, Toddlers, Parenting, Handmade*. If Meta offers a "Parents with toddlers" demographic, add it.
    - Placements: **Advantage+**, covering Instagram and Facebook feed, Reels and Stories.
 3. **Ad:**
-   - Format: **Carousel** of your 3–5 photos, or a single photo of the sling being worn.
-   - Website URL: the link from step 3.
+   - Format: **Carousel** with photos 1, 2, 3, 4 (section 2).
+   - Website URL: the link from section 4.
    - Call to action: **Shop now**.
    - Primary text (feel free to edit):
 
-     > Sew your own toddler hip sling! 🧵 The Boston Hip Sling pattern walks you through every step with photos. Fits caregivers XS–XL, for little ones 15–35 lb. Instant PDF download by indie designer @[their handle].
+     > Sew your own toddler hip sling! 🧵 The Boston Hip Sling pattern by @averyjunetaylor comes with step-by-step photo instructions plus a video tutorial. Fits caregivers XS–XL, for little ones 15–35 lb, with an optional ruffle and a handy loop for a binky or sunglasses. Instant PDF download. #bostonhipsling
 
    - Headline: **Boston Hip Sling Sewing Pattern**
-   - Description (optional): **Instant PDF · Add the fabric in the same order**
+   - Description (optional): **Video tutorial included · Add fabric in the same order**
+   - **Branded content:** if Avery agrees, add her as a partner (Ads Manager → "Partnership ad", or tag her in an Instagram post and boost it). Ads that show her name alongside the shop usually perform better.
 4. **Publish.** Meta usually approves ads within a few hours to a day. Ads for child-related items can take a little longer.
 
-**Quicker option:** post the sling on Instagram first, tagging the designer, then tap **Boost post** with the same link, audience and budget. It's less control, but it takes about two minutes.
+**Quicker option:** post the carousel on Instagram first, tagging @averyjunetaylor with #bostonhipsling, then tap **Boost post** with the same link, audience and budget. She can reshare it to her own followers, which is free reach.
 
-## 5. Optional: Pinterest
+## 6. Optional: Pinterest
 
-Parents plan baby and toddler sewing projects on Pinterest, so it's a strong fit for this pattern. In Pinterest Ads, promote a Pin of the sling being worn, using the Pinterest version of the link, at about **$5/day**. Useful keywords: *toddler hip sling pattern*, *baby carrier sewing pattern*, *sew for baby*.
+Parents plan baby and toddler sewing projects on Pinterest, so it's a strong fit. In Pinterest Ads, promote a Pin of **photo 1** using the Pinterest version of the link, at about **$5/day**. Useful keywords: *toddler hip sling pattern*, *baby carrier sewing pattern*, *sew for baby*, *hip carrier pattern*.
 
-## 6. Measuring it
+## 7. Measuring it
 
 - **Google Analytics → Reports → Acquisition → Traffic acquisition.** Add a "Session campaign" filter for `boston-hip-sling` to see visits and what those visitors did.
 - **Sales:** check the pattern's orders in the admin. Fabric bought through "Buy fabric for this pattern" shows up in **Admin → Fabric orders**.
-- **What good looks like at this budget:** a few hundred visits, a handful of sales, and the designer sharing it.
+- **What good looks like at this budget:** a few hundred visits, a handful of sales, and Avery resharing it.
 - **Save proof:** screenshot the ad and its results for future designer outreach ("we ran ads for our founding designers").
 
 ## Later: tracking sales inside Meta
