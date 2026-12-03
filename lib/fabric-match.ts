@@ -30,14 +30,15 @@ export function fabricKind(f: Pick<OrderableFabric, 'name' | 'weave' | 'fiber'>)
 }
 
 /**
- * Yards of this fabric needed for `patternYards` given at the pattern's
- * width: scaled by width (wider fabric needs less), rounded UP to the cut
- * increment so the buyer is never short.
+ * Yards of this fabric to buy for `patternYards` given at the pattern's
+ * width. Never less than the pattern calls for: pattern pieces don't shrink
+ * to fit wider fabric, so wider fabric just leaves extra room. Narrower
+ * fabric needs more (scaled by width). Rounded UP to the ¼ yd cut step.
  */
 export function yardsForFabric(patternYards: number, patternWidth: number, fabricWidth: number | null): number {
   const step = FABRIC_ORDER_SETTINGS.stepYards;
-  const sameWidth = !fabricWidth || Math.abs(fabricWidth - patternWidth) <= 1;
-  const raw = sameWidth ? patternYards : (patternYards * patternWidth) / fabricWidth;
+  const narrower = !!fabricWidth && fabricWidth < patternWidth - 1;
+  const raw = narrower ? (patternYards * patternWidth) / fabricWidth! : patternYards;
   return Math.max(FABRIC_ORDER_SETTINGS.minYards, Math.ceil(raw / step - 1e-9) * step);
 }
 
