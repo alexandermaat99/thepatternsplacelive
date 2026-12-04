@@ -1,10 +1,9 @@
-import Link from 'next/link';
-import { ArrowLeft, Ruler } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Ruler } from 'lucide-react';
 import { isFabricSoldOut, type FabricPublicDetail } from '@/lib/fabric-catalog';
 import { cn } from '@/lib/utils';
 import { FabricDetailCarousel } from '@/components/fabric/fabric-detail-carousel';
 import { FabricOrderPanel } from '@/components/fabric/fabric-order-panel';
+import { FabricBackLink } from '@/components/fabric/fabric-back-link';
 import { FABRIC_ORDER_SETTINGS, maxOrderableYards, type FabricShippingSettings } from '@/lib/fabric-orders';
 
 function formatPrice(value: number | null) {
@@ -42,8 +41,11 @@ export function FabricDetailView({
   fabric,
   heldYards = 0,
   shippingSettings,
+  back,
 }: {
   fabric: FabricPublicDetail;
+  /** Where the back link goes (defaults to all fabric). */
+  back?: { href: string; label: string; patternId: string };
   shippingSettings: FabricShippingSettings;
   /** Yards held in other shoppers' unpaid checkouts. */
   heldYards?: number;
@@ -55,12 +57,7 @@ export function FabricDetailView({
 
   return (
     <div className="space-y-8">
-      <Button asChild variant="ghost" size="sm" className="-ml-2 gap-2">
-        <Link href="/fabric">
-          <ArrowLeft className="h-4 w-4" />
-          All fabric
-        </Link>
-      </Button>
+      <FabricBackLink href={back?.href ?? '/fabric'} label={back?.label ?? 'All fabric'} patternId={back?.patternId} />
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-10 lg:items-start">
         {galleryUrls.length > 0 ? (

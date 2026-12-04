@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Check, ShoppingBag } from 'lucide-react';
@@ -9,12 +9,16 @@ import { useFabricCart } from '@/hooks/useFabricCart';
 import { suggestFabrics, type OrderableFabric } from '@/lib/fabric-match';
 import { formatYardage, type FabricRequirements } from '@/lib/fabric-requirements';
 import { formatCents } from '@/lib/fabric-orders';
+import { FABRIC_BACK_KEY } from '@/components/fabric/fabric-back-link';
 
 /** "Buy fabric for this pattern": in-stock fabrics that suit it, with the right yardage. */
 export function PatternFabricSuggestions({
+  productId,
   requirements,
   fabrics,
 }: {
+  /** The pattern, so the fabric page can link back to it. */
+  productId: string;
   requirements: FabricRequirements;
   fabrics: OrderableFabric[];
 }) {
@@ -25,9 +29,36 @@ export function PatternFabricSuggestions({
     [requirements, sizeIndex, fabrics]
   );
   const inCart = (sku: string) => items.find(i => i.baseSku === sku)?.yards ?? 0;
+  const rememberPattern = () => {
+    try {
+      sessionStorage.setItem(FABRIC_BACK_KEY, productId);
+    } catch {}
+  };
+
+  // Arriving via a #buy-fabric link (e.g. opened in a new tab): images above
+  // load after the browser jumps to the section and push it down, so jump
+  // once more after they've loaded. Only on arrival, never after the
+  // shopper starts scrolling.
+  useEffect(() => {
+    if (window.location.hash !== '#buy-fabric') return;
+    let userScrolled = false;
+    const mark = () => {
+      userScrolled = true;
+    };
+    window.addEventListener('wheel', mark, { passive: true, once: true });
+    window.addEventListener('touchmove', mark, { passive: true, once: true });
+    const t = setTimeout(() => {
+      if (!userScrolled) document.getElementById('buy-fabric')?.scrollIntoView({ block: 'start' });
+    }, 700);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('wheel', mark);
+      window.removeEventListener('touchmove', mark);
+    };
+  }, []);
 
   return (
-    <section className="border-t pt-4 space-y-3" aria-labelledby="buy-fabric-heading">
+    <section id="buy-fabric" className="border-t pt-4 space-y-3 scroll-mt-20" aria-labelledby="buy-fabric-heading">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="buy-fabric-heading" className="font-semibold">
           Buy fabric for this pattern
@@ -61,10 +92,10 @@ export function PatternFabricSuggestions({
         <ul className="grid grid-cols-2 gap-3">
           {suggestions.map(({ fabric, yards, total }) => {
             const already = inCart(fabric.baseSku);
-            const href = `/fabric/${encodeURIComponent(fabric.baseSku)}`;
+            const href = `/fabric/${encodeURIComponent(fabric.baseSku)}?pattern=${productId}`;
             return (
               <li key={fabric.baseSku} className="flex flex-col rounded-lg border p-2.5">
-                <Link href={href} className="block">
+                <Link href={href} onClick={rememberPattern} className="block">
                   <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-muted">
                     {fabric.photoUrl && (
                       <Image
@@ -79,7 +110,7 @@ export function PatternFabricSuggestions({
                   </div>
                 </Link>
                 <div className="mt-2 flex flex-1 flex-col gap-1">
-                  <Link href={href} className="line-clamp-2 text-sm font-medium leading-snug hover:underline">
+                  <Link href={href} onClick={rememberPattern} className="line-clamp-2 text-sm font-medium leading-snug hover:underline">
                     {fabric.name}
                   </Link>
                   <p className="text-xs text-muted-foreground">
