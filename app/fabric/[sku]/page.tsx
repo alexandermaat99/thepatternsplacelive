@@ -7,12 +7,15 @@ import { getFabricPublicDetail, isFabricSoldOut } from '@/lib/fabric-catalog';
 import { getHeldYards } from '@/lib/fabric-order-server';
 import { getFabricShippingSettings } from '@/lib/fabric-settings-server';
 import { COMPANY_INFO } from '@/lib/company-info';
+import { createClient } from '@/lib/supabase/server';
 
 // Always live: stock changes the moment someone starts or abandons a checkout.
 export const dynamic = 'force-dynamic';
 
 interface FabricSkuPageProps {
   params: Promise<{ sku: string }>;
+  /** ?pattern=<productId> when opened from a pattern's "Buy fabric" section. */
+  searchParams?: Promise<{ pattern?: string }>;
 }
 
 export async function generateMetadata({ params }: FabricSkuPageProps): Promise<Metadata> {
@@ -65,8 +68,9 @@ export async function generateMetadata({ params }: FabricSkuPageProps): Promise<
   };
 }
 
-export default async function FabricSkuPage({ params }: FabricSkuPageProps) {
+export default async function FabricSkuPage({ params, searchParams }: FabricSkuPageProps) {
   const { sku: rawSku } = await params;
+  const { pattern } = (await searchParams) ?? {};
   let decodedSku = rawSku;
   try {
     decodedSku = decodeURIComponent(rawSku);
@@ -83,11 +87,22 @@ export default async function FabricSkuPage({ params }: FabricSkuPageProps) {
     getFabricShippingSettings(),
   ]);
 
+  // Came from a pattern's "Buy fabric for this pattern"? Offer a way back to it.
+  // (User-scoped query, so hidden or inactive listings aren't linked.)
+  let back: { href: string; label: string; patternId: string } | undefined;
+  if (pattern && /^[0-9a-f-]{36}$/i.test(pattern)) {
+    const supabase = await createClient();
+    const { data: product } = await supabase.from('products').select('id, title').eq('id', pattern).maybeSingle();
+    if (product) {
+      back = { href: `/marketplace/product/${product.id}#buy-fabric`, label: `Back to ${product.title}`, patternId: product.id };
+    }
+  }
+
   return (
     <>
       <Navigation showMarketplaceLinks={true} />
       <div className="container mx-auto max-w-screen-xl px-4 py-8 sm:py-10">
-        <FabricDetailView fabric={fabric} heldYards={heldYards} shippingSettings={shippingSettings} />
+        <FabricDetailView fabric={fabric} heldYards={heldYards} shippingSettings={shippingSettings} back={back} />
       </div>
       <Footer />
     </>

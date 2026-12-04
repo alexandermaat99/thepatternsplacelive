@@ -443,7 +443,7 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
             </div>
           )}
           {fabricRequirements && fabricOptions && fabricOptions.length > 0 && (
-            <PatternFabricSuggestions requirements={fabricRequirements} fabrics={fabricOptions} />
+            <PatternFabricSuggestions productId={product.id} requirements={fabricRequirements} fabrics={fabricOptions} />
           )}
 
           {/* More Details Section */}
