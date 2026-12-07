@@ -4,6 +4,7 @@ import { StripeConnectButton } from '@/components/marketplace/stripe-connect-but
 import { PayoutsCard } from '@/components/marketplace/payouts-card';
 import { FoundingDesignerBadge } from '@/components/marketplace/founding-designer-badge';
 import { UserProfile } from '@/components/user-profile';
+import { ProfileNudge } from '@/components/profile-nudge';
 import { SignOutButton } from '@/components/sign-out-button';
 import Link from 'next/link';
 import {
@@ -157,6 +158,12 @@ export default async function DashboardPage() {
         </div>
         <SignOutButton />
       </div>
+
+      <ProfileNudge
+        initialHasPhoto={!!profile?.avatar_url}
+        initialHasBio={!!profile?.bio?.trim()}
+        isSeller={hasListedProducts || hasSellerIntent}
+      />
 
       {(reviewsNeedingAction?.length ?? 0) > 0 && (
         <Card className="mb-6 border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950">
@@ -347,7 +354,7 @@ export default async function DashboardPage() {
       )}
 
       {/* User Profile Component */}
-      <div className="mt-6">
+      <div id="profile" className="mt-6 scroll-mt-20">
         <UserProfile serverUser={user} serverProfile={profile} serverStripeStatus={stripeStatus} />
       </div>
     </div>
