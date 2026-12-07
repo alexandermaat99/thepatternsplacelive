@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { formatCents } from '@/lib/fabric-orders';
+import { getStripe } from '@/lib/stripe';
+import { BROWSER_LABELS, type BrowserKind } from '@/lib/browser-kind';
 
 export const metadata = { title: 'Sales', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -78,8 +80,20 @@ export default async function AdminSalesPage({
   });
 
   // Checkouts started but not paid (closed or abandoned at Stripe).
-  const unfinished = await fetchAll<{ seller_id: string; stripe_session_id: string | null; id: string }>((from, to) => {
-    let q = service.from('orders').select('id, seller_id, stripe_session_id').eq('status', 'expired').range(from, to);
+  const unfinished = await fetchAll<{
+    seller_id: string;
+    stripe_session_id: string | null;
+    id: string;
+    created_at: string;
+    product_id: string;
+    buyer_id: string | null;
+  }>((from, to) => {
+    let q = service
+      .from('orders')
+      .select('id, seller_id, stripe_session_id, created_at, product_id, buyer_id')
+      .eq('status', 'expired')
+      .order('created_at', { ascending: false })
+      .range(from, to);
     if (since) q = q.gte('created_at', since);
     return q;
   });
@@ -170,7 +184,43 @@ export default async function AdminSalesPage({
     free: free.length,
     views: views.length,
   };
+  // Most recent unfinished checkouts (one row per Stripe session), with the
+  // browser/device recorded at checkout (sessions from before Dec 7, 2026
+  // don't have it).
+  const bySession = new Map<string, typeof unfinished>();
+  for (const o of unfinished) {
+    const key = o.stripe_session_id ?? o.id;
+    bySession.set(key, [...(bySession.get(key) ?? []), o]);
+  }
+  const recentUnfinished = await Promise.all(
+    [...bySession.entries()].slice(0, 20).map(async ([sessionId, rows]) => {
+      let browser: string | null = null;
+      let device: string | null = null;
+      let enteredEmail = false;
+      if (sessionId.startsWith('cs_')) {
+        try {
+          const session = await getStripe().checkout.sessions.retrieve(sessionId);
+          const b = session.metadata?.browser as BrowserKind | undefined;
+          browser = b ? (BROWSER_LABELS[b] ?? b) : null;
+          device = session.metadata?.device ?? null;
+          enteredEmail = !!session.customer_details?.email;
+        } catch {
+          // Older or test sessions: show without details.
+        }
+      }
+      return { sessionId, rows, browser, device, enteredEmail };
+    })
+  );
+
   const name = (r: Row) => (r.seller?.username ? `@${r.seller.username}` : r.seller?.full_name || 'Unknown');
+  const dayTime = (iso: string) =>
+    new Date(iso).toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZone: 'America/Denver',
+    });
   const day = (iso: string) =>
     new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Denver' });
 
@@ -268,6 +318,44 @@ export default async function AdminSalesPage({
           designer viewing their own listings. Checkouts not finished: shoppers who went to the payment page but
           didn&apos;t pay.
         </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Recent unfinished checkouts</h2>
+        {recentUnfinished.length === 0 ? (
+          <p className="text-sm text-muted-foreground">None in this period.</p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">Patterns</th>
+                  <th className="px-4 py-3">Shopper</th>
+                  <th className="px-4 py-3">Browser</th>
+                  <th className="px-4 py-3">Got as far as</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentUnfinished.map(u => (
+                  <tr key={u.sessionId} className="border-t">
+                    <td className="px-4 py-3 text-muted-foreground">{dayTime(u.rows[0].created_at)}</td>
+                    <td className="px-4 py-3">
+                      {u.rows.map(o => productById.get(o.product_id)?.title ?? 'Removed pattern').join(', ')}
+                    </td>
+                    <td className="px-4 py-3">{u.rows[0].buyer_id ? 'Signed in' : 'Guest'}</td>
+                    <td className="px-4 py-3">
+                      {u.browser ? `${u.browser}${u.device ? ` · ${u.device}` : ''}` : <span className="text-muted-foreground">Not recorded</span>}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {u.enteredEmail ? 'Typed their email, didn’t pay' : 'Opened the payment page'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       <section className="space-y-3">

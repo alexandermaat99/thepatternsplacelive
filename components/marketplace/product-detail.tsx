@@ -26,6 +26,7 @@ import { linkifyText } from '@/lib/text-utils';
 import { getDifficultyLabel, getDifficultyColor } from '@/lib/constants';
 import { ProductFilesDownload } from '@/components/marketplace/product-files-download';
 import { getSavedDiscountCode } from '@/lib/discount-code-store';
+import { InAppBrowserTip } from '@/components/in-app-browser-tip';
 import { EditProductModal } from '@/components/edit-product-modal';
 import { ProductReviews } from '@/components/marketplace/product-reviews';
 import { ShareButton } from '@/components/marketplace/share-button';
@@ -477,6 +478,7 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
                     </>
                   )}
                 </Button>
+                <InAppBrowserTip />
               </>
             )}
             <ShareButton

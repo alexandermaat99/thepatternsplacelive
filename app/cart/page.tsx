@@ -27,6 +27,7 @@ import { FabricCartSection } from '@/components/fabric/fabric-cart-section';
 import { formatCents, pointsDiscountFor, shippingCentsFor, type Fulfillment } from '@/lib/fabric-orders';
 import { Switch } from '@/components/ui/switch';
 import { CartDiscountCode, type CartDiscount } from '@/components/cart-discount-code';
+import { InAppBrowserTip } from '@/components/in-app-browser-tip';
 import { useFabricShippingSettings } from '@/hooks/useFabricShippingSettings';
 
 export default function CartPage() {
@@ -520,6 +521,8 @@ export default function CartPage() {
                   </>
                 )}
               </Button>
+
+              {(paidPatternCount > 0 || fabric.items.length > 0) && <InAppBrowserTip />}
 
               <Link href="/marketplace" className="block">
                 <Button variant="outline" className="w-full">
