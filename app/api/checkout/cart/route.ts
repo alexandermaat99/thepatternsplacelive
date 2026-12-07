@@ -292,12 +292,16 @@ export async function POST(request: NextRequest) {
     await service.from('fabric_orders').update({ stripe_session_id: session.id }).eq('id', fabricOrder.id);
   }
   if (patternLines.length > 0) {
+    // orders_buyer_check requires buyer_id or buyer_email. A guest has neither
+    // until Stripe collects their email, so hold the row with a placeholder
+    // (.invalid never delivers); the webhook swaps in the real email on payment.
+    const pendingBuyerEmail = user?.email ?? `guest+${session.id}@pending.invalid`;
     const { error } = await service.from('orders').insert(
       patternLines.map(l => ({
         product_id: l.product.id,
         seller_id: l.product.user_id,
         buyer_id: user?.id ?? null,
-        buyer_email: user?.email ?? null,
+        buyer_email: pendingBuyerEmail,
         stripe_session_id: session.id,
         status: 'pending',
         amount: l.priceCents / 100,
