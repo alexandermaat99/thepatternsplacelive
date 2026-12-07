@@ -12,7 +12,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/auth-context';
-import { User, LogOut, ShoppingBag, Package, Plus, Ruler, ReceiptText, Barcode, Megaphone, BookOpen, EyeOff, Truck, Settings, Flag, MessageSquare, Download } from 'lucide-react';
+import { User, LogOut, ShoppingBag, Package, Plus, Download, Shield } from 'lucide-react';
 import Link from 'next/link';
 
 export function ProfileDropdown() {
@@ -135,120 +135,12 @@ export function ProfileDropdown() {
           {isAdmin && (
             <DropdownMenuItem asChild>
               <Link
-                href="/admin/fabric"
+                href="/admin"
                 className="flex items-center w-full"
                 onClick={() => setIsOpen(false)}
               >
-                <Ruler className="mr-2 h-4 w-4" />
-                <span>Fabric inventory</span>
-              </Link>
-            </DropdownMenuItem>
-          )}
-          {isAdmin && (
-            <DropdownMenuItem asChild>
-              <Link
-                href="/admin/fabric-orders"
-                className="flex items-center w-full"
-                onClick={() => setIsOpen(false)}
-              >
-                <Truck className="mr-2 h-4 w-4" />
-                <span>Fabric orders</span>
-              </Link>
-            </DropdownMenuItem>
-          )}
-          {isAdmin && (
-            <DropdownMenuItem asChild>
-              <Link
-                href="/admin/fabric-settings"
-                className="flex items-center w-full"
-                onClick={() => setIsOpen(false)}
-              >
-                <Settings className="mr-2 h-4 w-4" />
-                <span>Fabric settings</span>
-              </Link>
-            </DropdownMenuItem>
-          )}
-          {isAdmin && (
-            <DropdownMenuItem asChild>
-              <Link
-                href="/admin/in-person-purchases"
-                className="flex items-center w-full"
-                onClick={() => setIsOpen(false)}
-              >
-                <ReceiptText className="mr-2 h-4 w-4" />
-                <span>In-person purchases</span>
-              </Link>
-            </DropdownMenuItem>
-          )}
-          {isAdmin && (
-            <DropdownMenuItem asChild>
-              <Link
-                href="/admin/barcodes"
-                className="flex items-center w-full"
-                onClick={() => setIsOpen(false)}
-              >
-                <Barcode className="mr-2 h-4 w-4" />
-                <span>Barcode generator</span>
-              </Link>
-            </DropdownMenuItem>
-          )}
-          {isAdmin && (
-            <DropdownMenuItem asChild>
-              <Link
-                href="/admin/outreach"
-                className="flex items-center w-full"
-                onClick={() => setIsOpen(false)}
-              >
-                <Megaphone className="mr-2 h-4 w-4" />
-                <span>Designer outreach</span>
-              </Link>
-            </DropdownMenuItem>
-          )}
-          {isAdmin && (
-            <DropdownMenuItem asChild>
-              <Link
-                href="/admin/open-patterns"
-                className="flex items-center w-full"
-                onClick={() => setIsOpen(false)}
-              >
-                <BookOpen className="mr-2 h-4 w-4" />
-                <span>Open patterns</span>
-              </Link>
-            </DropdownMenuItem>
-          )}
-          {isAdmin && (
-            <DropdownMenuItem asChild>
-              <Link
-                href="/admin/hidden-listings"
-                className="flex items-center w-full"
-                onClick={() => setIsOpen(false)}
-              >
-                <EyeOff className="mr-2 h-4 w-4" />
-                <span>Hidden listings</span>
-              </Link>
-            </DropdownMenuItem>
-          )}
-          {isAdmin && (
-            <DropdownMenuItem asChild>
-              <Link
-                href="/admin/listing-reports"
-                className="flex items-center w-full"
-                onClick={() => setIsOpen(false)}
-              >
-                <Flag className="mr-2 h-4 w-4" />
-                <span>Listing reports</span>
-              </Link>
-            </DropdownMenuItem>
-          )}
-          {isAdmin && (
-            <DropdownMenuItem asChild>
-              <Link
-                href="/admin/feedback"
-                className="flex items-center w-full"
-                onClick={() => setIsOpen(false)}
-              >
-                <MessageSquare className="mr-2 h-4 w-4" />
-                <span>Feedback</span>
+                <Shield className="mr-2 h-4 w-4" />
+                <span>Admin</span>
               </Link>
             </DropdownMenuItem>
           )}
