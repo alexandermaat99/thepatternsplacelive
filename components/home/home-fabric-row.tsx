@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 import { ArrowRight } from 'lucide-react';
 import { getFabricCatalogRows } from '@/lib/fabric-catalog';
 import { formatCents } from '@/lib/fabric-orders';

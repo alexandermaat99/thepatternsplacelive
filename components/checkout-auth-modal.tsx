@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { AuthModal } from '@/components/auth-modal';
 import { useAuth } from '@/contexts/auth-context';
 import { User } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 
 interface CheckoutAuthModalProps {
   isOpen: boolean;

@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatAmountForDisplay } from '@/lib/utils-client';
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 import { getDifficultyLabel, getDifficultyColor } from '@/lib/constants';
 import { Heart, Star } from 'lucide-react';
 import { useFavorites } from '@/hooks/useFavorites';

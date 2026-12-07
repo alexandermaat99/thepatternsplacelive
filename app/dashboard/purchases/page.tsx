@@ -5,7 +5,7 @@ import { BackButton } from '@/components/back-button';
 import { DateDisplay } from '@/components/date-display';
 import { Package, ShoppingBag, Star } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 import { formatAmountForDisplay } from '@/lib/utils-client';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { PurchaseFileButton } from '@/components/marketplace/product-files-download';

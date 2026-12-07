@@ -8,7 +8,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 import { useAuth } from '@/contexts/auth-context';
 
 interface AuthPromptDialogProps {

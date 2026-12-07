@@ -13,7 +13,7 @@ import { prepareFabricPhotoForUpload } from '@/lib/fabric-photo-compression';
 import { uploadFabricImageToStorage } from '@/lib/fabric-photo-storage';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { ChevronDown, ChevronUp, Image as ImageIcon, X } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 
 const MAX_INPUT_MB = 15;
 

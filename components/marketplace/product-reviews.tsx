@@ -26,7 +26,7 @@ import { useToast } from '@/contexts/toast-context';
 import { DateDisplay } from '@/components/date-display';
 import { createClient } from '@/lib/supabase/client';
 import { DIFFICULTY_LEVELS, getDifficultyLabel, getDifficultyColor } from '@/lib/constants';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 import { compressImage, validateImageFile } from '@/lib/image-compression';
 import { toDisplayableImage } from '@/lib/heic';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';

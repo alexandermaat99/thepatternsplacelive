@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 import type { Metadata } from 'next';
 import { COMPANY_INFO } from '@/lib/company-info';
 

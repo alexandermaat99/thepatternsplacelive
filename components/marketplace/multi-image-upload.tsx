@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { createClient } from '@/lib/supabase/client';
 import { Upload, X, Image as ImageIcon, Loader2 } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 import { compressImage, validateImageFile } from '@/lib/image-compression';
 import { toDisplayableImage } from '@/lib/heic';
 import { detectAiImageLabels } from '@/lib/ai-image-metadata';
