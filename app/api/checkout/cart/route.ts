@@ -18,6 +18,7 @@ import {
 import { getFabricShippingSettings } from '@/lib/fabric-settings-server';
 import { createAndReserveFabricOrder, prepareFabricLines, type FabricLine } from '@/lib/cart-checkout-server';
 import { rateLimit, getClientIdentifier, RATE_LIMITS } from '@/lib/security/rate-limit';
+import { reportCheckoutFailure } from '@/lib/checkout-failure';
 
 type Body = {
   patterns?: { productId?: unknown }[];
@@ -38,20 +39,34 @@ type Body = {
  * and transfers"); after payment each designer is paid their share by
  * transfer, and fabric revenue stays with the platform.
  */
-export async function POST(request: NextRequest) {
+async function handleCartCheckout(request: NextRequest, fail: (stage: string, error: unknown) => Promise<void>) {
   const limit = rateLimit(getClientIdentifier(request), RATE_LIMITS.STANDARD);
   if (!limit.success) {
     return NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429 });
   }
 
   const body = (await request.json().catch(() => ({}))) as Body;
-  const productIds = [
+  const requestedIds = [
     ...new Set(
       [...(body.patterns ?? []), ...(body.items ?? [])]
         .map(p => p.productId)
         .filter((id): id is string => typeof id === 'string')
     ),
   ];
+  // A malformed ID (e.g. a stale item saved in the browser's cart) made the
+  // product lookup error and every checkout fail. Treat it as unavailable.
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const productIds = requestedIds.filter(id => UUID.test(id));
+  const malformedIds = requestedIds.filter(id => !UUID.test(id));
+  if (malformedIds.length > 0) {
+    return NextResponse.json(
+      {
+        error: "An item in your cart is no longer available, so we've removed it. Please check out again.",
+        unavailableIds: malformedIds,
+      },
+      { status: 409 }
+    );
+  }
   const fabricRequested = new Map<string, number>();
   for (const f of body.fabric ?? []) {
     if (typeof f.baseSku !== 'string' || typeof f.yards !== 'number') {
@@ -95,11 +110,18 @@ export async function POST(request: NextRequest) {
       .select('id, title, description, price, currency, image_url, user_id, is_free')
       .in('id', productIds)
       .eq('is_active', true);
-    if (error) return NextResponse.json({ error: 'Could not load your cart.' }, { status: 500 });
+    if (error) {
+      await fail('loading products', error);
+      return NextResponse.json({ error: 'Could not load your cart.' }, { status: 500 });
+    }
     const paid = (products ?? []).filter(p => !p.is_free && Number(p.price) > 0);
     if (paid.length !== productIds.length) {
+      const available = new Set(paid.map(p => p.id));
       return NextResponse.json(
-        { error: 'Some patterns in your cart are no longer available. Please refresh your cart.' },
+        {
+          error: "Some patterns in your cart are no longer available, so we've removed them. Please check out again.",
+          unavailableIds: productIds.filter(id => !available.has(id)),
+        },
         { status: 409 }
       );
     }
@@ -157,7 +179,10 @@ export async function POST(request: NextRequest) {
       userId: user?.id ?? null,
       email: user?.email ?? null,
     });
-    if ('error' in reserved) return NextResponse.json(reserved, { status: reserved.status });
+    if ('error' in reserved) {
+      if (reserved.status >= 500) await fail('reserving fabric', reserved.error);
+      return NextResponse.json(reserved, { status: reserved.status });
+    }
     fabricOrder = reserved.order;
   }
 
@@ -288,6 +313,7 @@ export async function POST(request: NextRequest) {
     session = await stripe.checkout.sessions.create(params);
   } catch (error) {
     console.error('Error creating cart checkout session:', error);
+    await fail('creating Stripe checkout session', error);
     await releaseFabric();
     return NextResponse.json({ error: 'Could not start checkout. Please try again.' }, { status: 500 });
   }
@@ -319,6 +345,7 @@ export async function POST(request: NextRequest) {
     );
     if (error) {
       console.error('Error recording cart orders:', error);
+      await fail('recording orders', error);
       await stripe.checkout.sessions.expire(session.id).catch(() => {});
       await releaseFabric();
       return NextResponse.json({ error: 'Could not start checkout. Please try again.' }, { status: 500 });
@@ -330,4 +357,27 @@ export async function POST(request: NextRequest) {
     ...(pointsUsed > 0 && { pointsUsed, discountCents }),
     ...(fabricOrder && { fabricOrderId: fabricOrder.id, expiresAt: (session.expires_at ?? 0) * 1000 }),
   });
+}
+
+export async function POST(request: NextRequest) {
+  const raw = (await request.clone().json().catch(() => ({}))) as Body;
+  const fail = async (stage: string, error: unknown) => {
+    const supabase = await createClient().catch(() => null);
+    const signedIn = !!(supabase && (await supabase.auth.getUser().catch(() => null))?.data?.user);
+    await reportCheckoutFailure({
+      stage,
+      error,
+      userAgent: request.headers.get('user-agent'),
+      signedIn,
+      patternIds: [...(raw.patterns ?? []), ...(raw.items ?? [])].map(p => String(p.productId)).slice(0, 20),
+      fabric: (raw.fabric ?? []).slice(0, 20).map(f => ({ baseSku: String(f.baseSku), yards: Number(f.yards) })),
+    }).catch(() => {});
+  };
+  try {
+    return await handleCartCheckout(request, fail);
+  } catch (error) {
+    console.error('Unexpected cart checkout error:', error);
+    await fail('unexpected error', error);
+    return NextResponse.json({ error: 'Could not start checkout. Please try again.' }, { status: 500 });
+  }
 }
