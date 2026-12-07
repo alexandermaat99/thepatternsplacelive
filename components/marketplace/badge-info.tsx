@@ -46,7 +46,7 @@ export function BadgeInfo({
         <button
           type="button"
           aria-label={`${title}: what does this mean?`}
-          className="inline-flex cursor-help rounded-full align-middle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+          className="inline-flex cursor-pointer rounded-full align-middle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
           onPointerDown={e => {
             lastPointer.current = e.pointerType;
           }}

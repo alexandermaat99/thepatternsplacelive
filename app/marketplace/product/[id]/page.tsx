@@ -10,6 +10,18 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { COMPANY_INFO } from '@/lib/company-info';
 import { ProductStructuredData, BreadcrumbStructuredData } from '@/components/structured-data';
+import { UnlistedBanner } from '@/components/marketplace/unlisted-banner';
+import { missingForPublish, unlistedLabel } from '@/lib/listing-completeness';
+
+type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
+
+/** The designer and admins can open a draft or hidden listing. */
+async function canSeeUnlisted(supabase: ServerSupabase, userId: string | null, ownerId: string) {
+  if (!userId) return false;
+  if (userId === ownerId) return true;
+  const { data } = await supabase.from('profiles').select('admin').eq('id', userId).maybeSingle();
+  return !!data?.admin;
+}
 
 interface ProductPageProps {
   params: Promise<{
@@ -29,18 +41,29 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       description,
       price,
       image_url,
+      is_active,
+      user_id,
       profiles:user_id (username, full_name),
       product_categories (category:categories (name))
     `
     )
     .eq('id', id)
-    .eq('is_active', true)
     .single();
 
   // Calling notFound() here (not just in the page) makes missing products
   // return a real 404 status instead of a 200 "soft 404".
   if (!product) {
     notFound();
+  }
+
+  // Drafts and hidden listings: only the designer (and admins) can open them,
+  // and they're never indexed.
+  if (!product.is_active) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!(await canSeeUnlisted(supabase, user?.id ?? null, product.user_id))) notFound();
+    return { title: `Draft: ${product.title}`, robots: { index: false, follow: false } };
   }
 
   const categories =
@@ -137,7 +160,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
       `
       )
       .eq('id', id)
-      .eq('is_active', true)
       .single(),
     supabase.auth.getUser(),
   ]);
@@ -150,6 +172,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
     // Note: Next.js page components can't return 410 directly
     // The noindex metadata + 404 status is sufficient for search engines
     // Google will eventually remove these from index
+    notFound();
+  }
+  if (!product.is_active && !(await canSeeUnlisted(supabase, userId, product.user_id))) {
     notFound();
   }
 
@@ -195,7 +220,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <>
-      <ProductStructuredData product={product} />
+      {product.is_active && <ProductStructuredData product={product} />}
       <BreadcrumbStructuredData
         items={[
           { name: 'Home', url: '/' },
@@ -206,6 +231,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <div className="container mx-auto px-4 py-4 sm:py-8">
         {isAdmin && <ProductModerationPanel productId={id} hidden={moderation} review={activeReview} />}
         {isOwner && review && userId && <ListingReviewBanner review={review} userId={userId} />}
+        {!product.is_active && (
+          <UnlistedBanner
+            productId={id}
+            isOwner={isOwner}
+            label={unlistedLabel(product)}
+            missing={missingForPublish(product)}
+          />
+        )}
         <ProductDetail product={product} fabricOptions={fabricOptions} />
       </div>
     </>

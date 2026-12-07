@@ -159,8 +159,16 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
     return true;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    void submitListing(false);
+  };
+
+  /**
+   * Publish (asDraft = false): everything required, goes live.
+   * Save as draft: only a title needed; private until published from My Products.
+   */
+  const submitListing = async (asDraft: boolean) => {
     setError(null);
     // Don't clear fieldErrors here - let validateForm set them
 
@@ -169,8 +177,14 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
         throw new Error('You must be logged in to list a product');
       }
 
+      if (asDraft && !formData.title.trim()) {
+        shouldScrollRef.current = 'title';
+        setFieldErrors({ title: 'Give your draft a title so you can find it later' });
+        return;
+      }
+
       // Validate all fields
-      if (!validateForm()) {
+      if (!asDraft && !validateForm()) {
         setIsLoading(false);
         showToast('Please fix the errors in the form', 'error');
         return;
@@ -179,7 +193,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
       setIsLoading(true);
 
       // Validate price (additional check for consistency)
-      if (!formData.is_free) {
+      if (!asDraft && !formData.is_free) {
         const price = parseFloat(formData.price);
         if (!formData.price || formData.price.trim() === '') {
           setFieldErrors({ price: 'Please enter a price' });
@@ -211,12 +225,19 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
         }
       }
 
-      const price = formData.is_free ? 0 : parseFloat(formData.price);
+      const parsedPrice = parseFloat(formData.price);
+      const price = formData.is_free
+        ? 0
+        : asDraft
+          ? Number.isFinite(parsedPrice) && parsedPrice >= 0
+            ? parsedPrice
+            : 0
+          : parsedPrice;
 
       const isFree = formData.is_free;
 
       // Additional validation (should already be caught by validateForm, but double-check)
-      if (!formData.files || formData.files.length === 0) {
+      if (!asDraft && (!formData.files || formData.files.length === 0)) {
         setFieldErrors({ files: 'Please upload at least one PDF file for your product' });
         setIsLoading(false);
         return;
@@ -232,7 +253,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
         ...(yarn && { yarn_requirements: yarn }),
       };
       const listing = {
-          title: formData.title,
+          title: formData.title.trim(),
           description: formData.description,
           details: formData.details || null,
           price: price,
@@ -243,7 +264,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
           image_url: formData.images[0] || null,
           files: formData.files.length > 0 ? formData.files : [],
           user_id: user.id,
-          is_active: true,
+          is_active: !asDraft,
           is_free: isFree,
           ...(fabric && { fabric_requirements: fabric }),
           ...(sewnSample && { sewn_sample: true }),
@@ -298,6 +319,12 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
           );
           // Don't fail the whole operation if category linking fails
         }
+      }
+
+      if (asDraft) {
+        showToast('Draft saved. Only you can see it. Publish it from My Products when it’s ready.', 'success');
+        router.push('/dashboard/my-products');
+        return;
       }
 
       // Award pattern points for listing (non-blocking) - call API route instead
@@ -747,9 +774,23 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                   </>
                 )}
 
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? 'Creating...' : 'List Product'}
-                </Button>
+                <div className="flex flex-col gap-2 sm:flex-row-reverse">
+                  <Button type="submit" className="w-full sm:flex-1" disabled={isLoading}>
+                    {isLoading ? 'Saving...' : 'Publish listing'}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full sm:flex-1"
+                    disabled={isLoading}
+                    onClick={() => void submitListing(true)}
+                  >
+                    Save as draft
+                  </Button>
+                </div>
+                <p className="text-center text-xs text-muted-foreground">
+                  Not finished? Save a draft. Only you can see it until you publish.
+                </p>
               </form>
             )}
           </CardContent>
