@@ -53,18 +53,18 @@ export function ProfileNudge({
   };
 
   return (
-    <div className="mb-6 flex items-start gap-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
-      <UserCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
-      <p className="flex-1 text-muted-foreground">
-        <span className="font-medium text-foreground">Add {missing}.</span> {why}{' '}
-        <a href="#profile" className="font-medium text-foreground underline underline-offset-4">
+    <div className="mb-6 flex items-start gap-3 rounded-lg bg-rose-400/70 px-4 py-3 text-sm text-white shadow-sm">
+      <UserCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+      <p className="flex-1 text-white/90">
+        <span className="font-semibold text-white">Add {missing}.</span> {why}{' '}
+        <a href="#profile" className="font-semibold text-white underline underline-offset-4">
           Add now
         </a>
       </p>
       <button
         type="button"
         onClick={dismiss}
-        className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+        className="shrink-0 rounded p-0.5 text-white/80 hover:bg-white/20 hover:text-white"
         aria-label="Not now"
         title="Not now"
       >
