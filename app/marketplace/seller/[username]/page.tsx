@@ -4,6 +4,7 @@ import { getProductModeration } from '@/lib/product-moderation';
 import { notFound } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { BackButton } from '@/components/back-button';
+import Link from 'next/link';
 import { Metadata } from 'next';
 import { COMPANY_INFO } from '@/lib/company-info';
 import { FoundingDesignerBadge } from '@/components/marketplace/founding-designer-badge';
@@ -134,6 +135,14 @@ export default async function SellerPage({ params }: SellerPageProps) {
 
   const sellerName = profile.full_name || `@${profile.username}`;
   const productCount = products?.length || 0;
+  // The shop owner sees a gentle reminder if their photo or bio is missing.
+  const {
+    data: { user: viewer },
+  } = await supabase.auth.getUser();
+  const ownerMissing =
+    viewer?.id === profile.id
+      ? [!profile.avatar_url && 'a profile photo', !profile.bio?.trim() && 'a short bio'].filter(Boolean)
+      : [];
   // Admin-only "hidden" markers (empty for everyone else)
   const moderation = await getProductModeration((products ?? []).map((p: any) => p.id));
 
@@ -180,9 +189,14 @@ export default async function SellerPage({ params }: SellerPageProps) {
                     {profile.bio}
                   </p>
                 </div>
-              ) : (
-                <p className="text-sm text-muted-foreground italic mt-4">
-                  This seller hasn't added a bio yet.
+              ) : null}
+              {ownerMissing.length > 0 && (
+                <p className="mt-4 rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground">
+                  Only you can see this: add {ownerMissing.join(' and ')} so shoppers can get to know
+                  you.{' '}
+                  <Link href="/dashboard#profile" className="font-medium text-foreground underline underline-offset-4">
+                    Edit your profile
+                  </Link>
                 </p>
               )}
             </div>
