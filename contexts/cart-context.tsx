@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useReducer, useEffect, useCallback, ReactNode } from 'react';
+import { captureDiscountCodeFromUrl } from '@/lib/discount-code-store';
 
 interface Product {
   id: string;
@@ -110,6 +111,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // Load cart from localStorage on mount
   useEffect(() => {
+    // A designer's share link (?code=SPRING20): remember the code for checkout.
+    captureDiscountCodeFromUrl();
     const savedCart = localStorage.getItem('cart');
     if (savedCart) {
       try {

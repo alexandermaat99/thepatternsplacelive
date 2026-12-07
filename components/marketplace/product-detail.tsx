@@ -25,6 +25,7 @@ import { CheckoutAuthModal } from '@/components/checkout-auth-modal';
 import { linkifyText } from '@/lib/text-utils';
 import { getDifficultyLabel, getDifficultyColor } from '@/lib/constants';
 import { ProductFilesDownload } from '@/components/marketplace/product-files-download';
+import { getSavedDiscountCode } from '@/lib/discount-code-store';
 import { EditProductModal } from '@/components/edit-product-modal';
 import { ProductReviews } from '@/components/marketplace/product-reviews';
 import { ShareButton } from '@/components/marketplace/share-button';
@@ -176,7 +177,12 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
       const response = await fetch('/api/checkout/cart', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patterns: [{ productId: product.id }], buyNow: true }),
+        body: JSON.stringify({
+          patterns: [{ productId: product.id }],
+          buyNow: true,
+          // Applied only if it's this designer's code for this pattern.
+          discountCode: getSavedDiscountCode() || undefined,
+        }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.url) {

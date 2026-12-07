@@ -19,6 +19,7 @@ import { getFabricShippingSettings } from '@/lib/fabric-settings-server';
 import { createAndReserveFabricOrder, prepareFabricLines, type FabricLine } from '@/lib/cart-checkout-server';
 import { rateLimit, getClientIdentifier, RATE_LIMITS } from '@/lib/security/rate-limit';
 import { reportCheckoutFailure } from '@/lib/checkout-failure';
+import { applyDiscountCode, type AppliedDiscount } from '@/lib/discount-codes';
 
 type Body = {
   patterns?: { productId?: unknown }[];
@@ -30,6 +31,8 @@ type Body = {
   usePoints?: unknown;
   /** "Buy now" from a product page: on cancel, go back to that page, not the cart. */
   buyNow?: unknown;
+  /** A designer's discount code. Applies only to that designer's patterns. */
+  discountCode?: unknown;
 };
 
 /**
@@ -99,8 +102,10 @@ async function handleCartCheckout(request: NextRequest, fail: (stage: string, er
   // ---- Patterns: validate, check each designer can be paid, compute fees ----
   type PatternLine = {
     product: { id: string; title: string; description: string | null; price: number; currency: string; image_url: string | null; user_id: string };
+    /** What the buyer pays (after any discount code). */
     priceCents: number;
     feeCents: number;
+    discount: AppliedDiscount | null;
   };
   const patternLines: PatternLine[] = [];
   if (productIds.length > 0) {
@@ -150,11 +155,33 @@ async function handleCartCheckout(request: NextRequest, fail: (stage: string, er
       }
     }
 
+    const listCents = new Map(
+      paid.map(p => [p.id, formatAmountForStripe(Number(p.price), p.currency || 'USD')])
+    );
+    // Designer discount codes: the designer pays for the discount, so fees and
+    // payout are worked out on the discounted price. A code that doesn't apply
+    // is simply not used (the cart shows the shopper whether it applies).
+    const discounts = new Map<string, AppliedDiscount>();
+    if (typeof body.discountCode === 'string' && body.discountCode.trim()) {
+      const result = await applyDiscountCode(
+        createServiceRoleClient(),
+        body.discountCode,
+        paid.map(p => ({ productId: p.id, sellerId: p.user_id, priceCents: listCents.get(p.id)! }))
+      );
+      for (const d of result.applied) discounts.set(d.productId, d);
+    }
+
     for (const product of paid) {
       const seller = sellers!.find(s => s.id === product.user_id)!;
-      const priceCents = formatAmountForStripe(Number(product.price), product.currency || 'USD');
+      const discount = discounts.get(product.id) ?? null;
+      const priceCents = listCents.get(product.id)! - (discount?.discountCents ?? 0);
       const fees = calculateEtsyFees(priceCents, sellerHasFeeWaiver(seller));
-      patternLines.push({ product: { ...product, price: Number(product.price) }, priceCents, feeCents: fees.totalFee });
+      patternLines.push({
+        product: { ...product, price: Number(product.price) },
+        priceCents,
+        feeCents: fees.totalFee,
+        discount,
+      });
     }
   }
 
@@ -242,7 +269,7 @@ async function handleCartCheckout(request: NextRequest, fail: (stage: string, er
             currency: (l.product.currency || 'USD').toLowerCase(),
             unit_amount: l.priceCents,
             product_data: {
-              name: l.product.title,
+              name: l.discount ? `${l.product.title} (${l.discount.percentOff}% off with ${l.discount.code})` : l.product.title,
               ...(l.product.description && { description: l.product.description.slice(0, 500) }),
               ...(l.product.image_url?.startsWith('https://') && { images: [l.product.image_url] }),
               tax_code: 'txcd_10301000', // digital goods
@@ -281,6 +308,9 @@ async function handleCartCheckout(request: NextRequest, fail: (stage: string, er
         transfer_group: transferGroup,
         ...(fabricOrder && { fabric_order_id: fabricOrder.id }),
         ...(pointsUsed > 0 && { points_used: String(pointsUsed), points_discount_cents: String(discountCents) }),
+        ...(patternLines.some(l => l.discount) && {
+          discount_code: patternLines.find(l => l.discount)!.discount!.code,
+        }),
         ...(user?.id && { buyerId: user.id }),
         ...(user?.email && { buyerEmail: user.email }),
       },
@@ -341,6 +371,12 @@ async function handleCartCheckout(request: NextRequest, fail: (stage: string, er
         platform_fee: l.feeCents / 100,
         stripe_fee: 0,
         net_amount: (l.priceCents - l.feeCents) / 100,
+        // Only sent when a code was used, so checkout keeps working before
+        // sql/add-discount-codes.sql has been run.
+        ...(l.discount && {
+          discount_code_id: l.discount.codeId,
+          discount_amount: l.discount.discountCents / 100,
+        }),
       }))
     );
     if (error) {

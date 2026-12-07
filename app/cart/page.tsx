@@ -26,6 +26,7 @@ import {
 import { FabricCartSection } from '@/components/fabric/fabric-cart-section';
 import { formatCents, pointsDiscountFor, shippingCentsFor, type Fulfillment } from '@/lib/fabric-orders';
 import { Switch } from '@/components/ui/switch';
+import { CartDiscountCode, type CartDiscount } from '@/components/cart-discount-code';
 import { useFabricShippingSettings } from '@/hooks/useFabricShippingSettings';
 
 export default function CartPage() {
@@ -84,8 +85,15 @@ export default function CartPage() {
       ? pointsDiscountFor(shippingSettings.points, pointsBalance, fabricSubtotalCents)
       : { points: 0, discountCents: 0 };
   const pointsDiscountCents = usePoints ? pointsOffer.discountCents : 0;
+  // Designer discount code: patterns only (estimate; checkout recomputes).
+  const [codeDiscount, setCodeDiscount] = useState<CartDiscount | null>(null);
+  const codeDiscountCents = codeDiscount?.totalCents ?? 0;
   const grandTotalCents =
-    patternSubtotalCents + fabricSubtotalCents - pointsDiscountCents + fabricShippingCents;
+    patternSubtotalCents -
+    codeDiscountCents +
+    fabricSubtotalCents -
+    pointsDiscountCents +
+    fabricShippingCents;
   const router = useRouter();
   const [itemToRemove, setItemToRemove] = useState<{
     id: string;
@@ -146,6 +154,7 @@ export default function CartPage() {
             fabric: fabric.items.map(i => ({ baseSku: i.baseSku, yards: i.yards })),
             fulfillment,
             usePoints: usePoints && pointsOffer.points > 0,
+            discountCode: codeDiscount?.code,
           }),
         });
 
@@ -405,6 +414,12 @@ export default function CartPage() {
                     <span className="font-medium">{formatCents(patternSubtotalCents)}</span>
                   </div>
                 )}
+                {codeDiscountCents > 0 && (
+                  <div className="flex justify-between text-green-700 dark:text-green-400">
+                    <span>Discount ({codeDiscount?.code})</span>
+                    <span className="font-medium">-{formatCents(codeDiscountCents)}</span>
+                  </div>
+                )}
                 {freePatternCount > 0 && (
                   <div className="flex justify-between text-green-600">
                     <span>Free patterns ({freePatternCount})</span>
@@ -445,6 +460,11 @@ export default function CartPage() {
                   <span>{grandTotalCents > 0 ? formatCents(grandTotalCents) : 'Free'}</span>
                 </div>
               </div>
+
+              <CartDiscountCode
+                productIds={state.items.filter(i => !i.is_free && i.price > 0).map(i => i.id)}
+                onChange={setCodeDiscount}
+              />
 
               {pointsOffer.points > 0 && (
                 <label className="flex items-start gap-3 rounded-lg border p-3 cursor-pointer">
