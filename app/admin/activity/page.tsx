@@ -20,6 +20,7 @@ type Entry = {
     reason?: string | null;
     username?: string | null;
     backfilled?: boolean;
+    approx_time?: boolean;
   };
 };
 
@@ -182,7 +183,11 @@ export default async function AdminActivityPage({ searchParams }: { searchParams
                           <span>{d.title}</span>
                         ))}
                       {d.extra && <span className="text-muted-foreground"> · {d.extra}</span>}
-                      {e.details.backfilled && <span className="ml-1 text-xs text-muted-foreground">(from history)</span>}
+                      {e.details.backfilled && (
+                        <span className="ml-1 text-xs text-muted-foreground">
+                          (from history{e.details.approx_time ? ', approx. time' : ''})
+                        </span>
+                      )}
                     </span>
                   </li>
                 );
