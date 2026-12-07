@@ -65,11 +65,11 @@ export default function Home() {
       <PlatformBanner />
       {/* Hero */}
       <section className="border-b bg-gradient-to-b from-background via-background to-muted/40">
-        <div className="container mx-auto max-w-7xl px-4 py-14 sm:py-20 lg:py-24">
+        <div className="container mx-auto max-w-7xl px-4 pb-14 pt-8 sm:py-20 lg:py-24">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
             <div className="space-y-6">
               {/* One line on phones: shorter first word and slightly smaller text */}
-              <div className="inline-flex items-center whitespace-nowrap rounded-full border bg-background/80 px-2.5 py-1 text-[11px] font-medium text-muted-foreground shadow-sm backdrop-blur-sm sm:px-3 sm:text-xs">
+              <div className="inline-flex items-center whitespace-nowrap rounded-full bg-gradient-to-r from-rose-400 to-rose-500 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm sm:px-3 sm:text-xs">
                 <span className="sm:hidden">Indie</span>
                 <span className="hidden sm:inline">Independent</span>
                 &nbsp;designers · Human-made · Never used to train AI
