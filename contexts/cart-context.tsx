@@ -75,9 +75,19 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
 
     case 'LOAD_CART':
       // Handle both old format (with quantity) and new format (without)
-      const normalizedItems = action.payload.map((item: any) =>
-        item.product ? item.product : item
-      );
+      // Drop anything that isn't a real product (e.g. corrupted saved carts).
+      const normalizedItems = (Array.isArray(action.payload) ? (action.payload as unknown[]) : [])
+        .map(item => {
+          const wrapped = item as { product?: Product } | null;
+          return (wrapped?.product ?? item) as Product | null;
+        })
+        .filter(
+          (item): item is Product =>
+            !!item &&
+            typeof item.id === 'string' &&
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id) &&
+            Number.isFinite(Number(item.price))
+        );
       return {
         items: normalizedItems,
         total: normalizedItems.reduce((sum: number, item: Product) => sum + item.price, 0),

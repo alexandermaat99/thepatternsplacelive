@@ -150,7 +150,11 @@ export default function CartPage() {
         });
 
         if (!response.ok) {
-          const error = await response.json();
+          const error = await response.json().catch(() => ({}));
+          // Remove patterns that can't be bought anymore so the next try works.
+          if (Array.isArray(error.unavailableIds)) {
+            for (const id of error.unavailableIds) removeItem(id);
+          }
           throw new Error(error.error || 'Failed to create checkout session');
         }
 
