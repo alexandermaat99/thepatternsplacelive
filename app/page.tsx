@@ -69,10 +69,13 @@ export default function Home() {
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
             <div className="space-y-6">
               {/* One line on phones: shorter first word and slightly smaller text */}
-              <div className="inline-flex items-center whitespace-nowrap rounded-full bg-gradient-to-r from-rose-400 to-rose-500 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm sm:px-3 sm:text-xs">
-                <span className="sm:hidden">Indie</span>
-                <span className="hidden sm:inline">Independent</span>
-                &nbsp;designers · Human-made · Never used to train AI
+              {/* Same "woven label" look as the tag on the Why it's different card */}
+              <div className="inline-flex whitespace-nowrap rounded-md bg-rose-400 p-1 text-[11px] font-medium text-white shadow-sm sm:text-xs">
+                <span className="rounded-sm border border-dashed border-white/70 px-2 py-0.5">
+                  <span className="sm:hidden">Indie</span>
+                  <span className="hidden sm:inline">Independent</span>
+                  &nbsp;designers · Human-made · Never used to train AI
+                </span>
               </div>
               <div className="space-y-4">
                 <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
