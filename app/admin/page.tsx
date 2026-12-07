@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import {
+  Activity,
   BarChart3,
   Barcode,
   BookOpen,
@@ -24,6 +25,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
     title: 'Sales',
     tools: [
       { href: '/admin/sales', label: 'Sales', description: 'Pattern sales and page views by designer', icon: BarChart3 },
+      { href: '/admin/activity', label: 'Activity', description: 'Checkouts, sales, listings and new accounts as they happen', icon: Activity },
     ],
   },
   {
