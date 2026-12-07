@@ -170,16 +170,30 @@ export function ProductCard({
               Hidden by admin
             </div>
           )}
-          {/* Difficulty badge - top left */}
-          {product.difficulty && (
-            <div
-              className="absolute top-2 left-2 px-3 py-1 rounded-full text-xs font-semibold shadow-lg"
-              style={{
-                backgroundColor: getDifficultyColor(product.difficulty).bg,
-                color: getDifficultyColor(product.difficulty).text,
-              }}
-            >
-              {getDifficultyLabel(product.difficulty)}
+          {/* Top-left tags: difficulty, then the sample badge under it */}
+          {(product.difficulty || product.sample_verified || product.sewn_sample) && (
+            <div className="absolute top-2 left-2 flex max-w-[calc(100%-3.5rem)] flex-col items-start gap-1">
+              {product.difficulty && (
+                <div
+                  className="px-3 py-1 rounded-full text-xs font-semibold shadow-lg"
+                  style={{
+                    backgroundColor: getDifficultyColor(product.difficulty).bg,
+                    color: getDifficultyColor(product.difficulty).text,
+                  }}
+                >
+                  {getDifficultyLabel(product.difficulty)}
+                </div>
+              )}
+              {product.sample_verified ? (
+                <VerifiedSampleBadge className="whitespace-nowrap px-2.5 py-1 shadow-md" />
+              ) : (
+                product.sewn_sample && (
+                  <SewnSampleBadge
+                    craft={product.craft}
+                    className="whitespace-nowrap bg-white/90 px-2.5 py-1 shadow-md backdrop-blur-sm dark:bg-emerald-950/90"
+                  />
+                )
+              )}
             </div>
           )}
 
@@ -241,11 +255,6 @@ export function ProductCard({
                 <FoundingDesignerBadge className="ml-1.5" />
               )}
             </p>
-          )}
-          {product.sample_verified ? (
-            <VerifiedSampleBadge className="mt-2" />
-          ) : (
-            product.sewn_sample && <SewnSampleBadge className="mt-2" craft={product.craft} />
           )}
         </CardHeader>
       </Link>
