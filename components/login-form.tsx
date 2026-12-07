@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { useTurnstile } from '@/components/turnstile';
+import { friendlyAuthError, useTurnstile } from '@/components/turnstile';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -101,16 +101,12 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
     setError(null);
 
     try {
-      if (!captcha.ready) {
-        setError("Just a moment while we check you're not a bot, then try again.");
-        setIsLoading(false);
-        return;
-      }
+      const captchaToken = await captcha.getToken();
       // Sign in with email and password
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
-        options: { captchaToken: captcha.token },
+        options: { captchaToken },
       });
 
       if (signInError) {
@@ -144,7 +140,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
       captcha.reset(); // tokens are single-use
       console.error('Login error:', error);
       setError(
-        error instanceof Error ? error.message : 'An error occurred during login. Please try again.'
+        error instanceof Error ? friendlyAuthError(error.message) : 'An error occurred during login. Please try again.'
       );
       setIsLoading(false);
     }
