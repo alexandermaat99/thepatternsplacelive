@@ -20,7 +20,7 @@ const FEATURES: Feature[] = [
   {
     title: 'Make your own discount codes',
     body:
-      'Running a sale or thanking your followers? Create codes for your patterns: pick a code, a percent off, and whether it works on all your patterns or just some. Add an end date or a use limit if you like. Each code has a share link that applies the discount automatically, so it’s easy to post on Instagram or send to your newsletter. The discount comes out of your sale, and our fee is worked out on the discounted price.',
+      'Running a sale or thanking your followers? Create codes for your patterns: pick a code, a percent off, and whether it works on all your patterns or just some. Add an end date or a use limit if you like. Each code has a share link that applies the discount automatically, so it’s easy to post on Instagram or send to your newsletter.',
     link: { href: `${SITE}/dashboard/discount-codes`, label: 'Make a code' },
   },
   {
@@ -63,7 +63,7 @@ export function sellerUpdateEmail(firstName?: string | null) {
   <div style="max-width: 560px; margin: 0 auto; padding: 24px 20px;">
     <img src="${LOGO}" alt="${COMPANY_INFO.name}" width="40" style="width: 40px; height: auto; display: block; margin: 0 0 20px 0;" />
     <p style="${p}">${hi}</p>
-    <p style="${p}">I wanted to share a few new things for your shop on ${COMPANY_INFO.name}:</p>
+    <p style="${p}">We’ve just added a few new features for your shop on ${COMPANY_INFO.name}:</p>
     ${featureHtml}
     <p style="${p}">You can find all of it in <a href="${MY_PRODUCTS}" style="${link}">My Products</a>.</p>
     <p style="${p}">Questions or ideas? Just reply to this email, I read every one.</p>
@@ -76,7 +76,7 @@ export function sellerUpdateEmail(firstName?: string | null) {
   const text = [
     firstName?.trim() ? `Hi ${firstName.trim()},` : 'Hi there,',
     '',
-    `I wanted to share a few new things for your shop on ${COMPANY_INFO.name}:`,
+    `We’ve just added a few new features for your shop on ${COMPANY_INFO.name}:`,
     '',
     ...FEATURES.flatMap(f => [f.title, f.body + (f.link ? ` ${f.link.label}: ${f.link.href}` : ''), '']),
     `You can find all of it in My Products: ${MY_PRODUCTS}`,
