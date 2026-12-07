@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
+import { displayFileName } from '@/lib/purchase-files';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { createClient } from '@/lib/supabase/client';
@@ -35,7 +36,7 @@ export function DigitalFileUpload({
     value.map((path, index) => ({
       id: `existing-${index}`,
       url: path,
-      fileName: path.split('/').pop() || `File ${index + 1}`,
+      fileName: displayFileName(path, index),
     }))
   );
   const [uploading, setUploading] = useState(false);
