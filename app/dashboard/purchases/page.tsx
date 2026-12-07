@@ -7,6 +7,8 @@ import { Package, ShoppingBag, Star } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { formatAmountForDisplay } from '@/lib/utils-client';
+import { createServiceRoleClient } from '@/lib/supabase/service-role';
+import { PurchaseFileButton } from '@/components/marketplace/product-files-download';
 
 export default async function PurchasesPage() {
   const supabase = await createClient();
@@ -21,7 +23,31 @@ export default async function PurchasesPage() {
     return null;
   }
 
-  // Fetch all completed orders for this buyer (only authenticated purchases)
+  // Guest checkouts are saved by email only. Once someone has an account with
+  // that (confirmed) email, attach those orders so the files show up here.
+  if (user.email && user.email_confirmed_at) {
+    try {
+      // Exact (case-insensitive) match done here, not with a LIKE pattern,
+      // so no character in an email can act as a wildcard.
+      const service = createServiceRoleClient();
+      const email = user.email.trim().toLowerCase();
+      const { data: guestOrders } = await service
+        .from('orders')
+        .select('id, buyer_email')
+        .is('buyer_id', null)
+        .not('buyer_email', 'is', null);
+      const mine = (guestOrders ?? [])
+        .filter(o => (o.buyer_email ?? '').trim().toLowerCase() === email)
+        .map(o => o.id);
+      if (mine.length > 0) {
+        await service.from('orders').update({ buyer_id: user.id }).in('id', mine).is('buyer_id', null);
+      }
+    } catch (error) {
+      console.error('Could not attach guest orders:', error);
+    }
+  }
+
+  // Fetch all completed orders for this buyer
   const { data: orders, error: ordersError } = await supabase
     .from('orders')
     .select(
@@ -37,6 +63,7 @@ export default async function PurchasesPage() {
         id,
         title,
         image_url,
+        files,
         category,
         user_id,
         profiles:user_id (
@@ -55,10 +82,25 @@ export default async function PurchasesPage() {
   }
 
   // Normalize orders - Supabase returns products as object but TS sees array
-  const normalizedOrders = (orders || []).map(order => ({
+  let normalizedOrders = (orders || []).map(order => ({
     ...order,
     products: Array.isArray(order.products) ? order.products[0] : order.products,
   }));
+
+  // Buyers keep their files even if a pattern was later unlisted or hidden
+  // (shoppers can't read those listings, so load them server-side; these are
+  // only products this person has a completed order for).
+  const missingIds = normalizedOrders.filter(o => !o.products).map(o => o.product_id);
+  if (missingIds.length > 0) {
+    const { data: unlisted } = await createServiceRoleClient()
+      .from('products')
+      .select('id, title, image_url, files, category, user_id, profiles:user_id (username, full_name)')
+      .in('id', missingIds);
+    const byId = new Map((unlisted ?? []).map(p => [p.id, p]));
+    normalizedOrders = normalizedOrders.map(o =>
+      o.products ? o : { ...o, products: (byId.get(o.product_id) ?? null) as typeof o.products }
+    );
+  }
 
   // Fetch reviews for all purchased products
   const productIds = normalizedOrders.map(order => order.product_id);
@@ -184,6 +226,21 @@ export default async function PurchasesPage() {
                         Completed
                       </Badge>
                     </div>
+
+                    {/* Files: download again anytime (PDFs watermarked) */}
+                    {product?.id && (product.files?.length ?? 0) > 0 && (
+                      <div className="mt-4 space-y-2 border-t pt-4">
+                        <p className="text-sm font-medium">Your files</p>
+                        {(product.files as string[]).map((filePath, i) => (
+                          <PurchaseFileButton
+                            key={filePath}
+                            productId={product.id}
+                            fileIndex={i}
+                            filePath={filePath}
+                          />
+                        ))}
+                      </div>
+                    )}
 
                     {/* Review Button */}
                     <div className="mt-4 pt-4 border-t">

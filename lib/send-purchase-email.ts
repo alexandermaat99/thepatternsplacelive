@@ -3,6 +3,7 @@
  * Synchronous, straightforward - same pattern as test-email that works
  */
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
+import { displayFileName } from '@/lib/purchase-files';
 import { Resend } from 'resend';
 import { watermarkPDF, isPDF } from '@/lib/watermark';
 import { COMPANY_INFO } from './company-info';
@@ -68,7 +69,7 @@ export async function sendPurchaseEmail(
       const arrayBuffer = await response.arrayBuffer();
       let fileBuffer = Buffer.from(arrayBuffer);
 
-      const fileName = filePath.split('/').pop() || 'file';
+      const fileName = displayFileName(filePath);
       const extension = fileName.split('.').pop()?.toLowerCase() || '';
       const contentType = extension === 'pdf' ? 'application/pdf' : 'application/octet-stream';
 

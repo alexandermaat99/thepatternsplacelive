@@ -1,6 +1,7 @@
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { watermarkPDF, isPDF } from '@/lib/watermark';
 import { sendProductDeliveryEmail } from '@/lib/email';
+import { displayFileName } from '@/lib/purchase-files';
 
 interface DeliveryProduct {
   id: string;
@@ -148,7 +149,7 @@ export async function deliverProductToCustomer(
         let fileBuffer = Buffer.from(arrayBuffer);
 
         // Get original filename
-        const fileName = filePath.split('/').pop() || 'file';
+        const fileName = displayFileName(filePath);
 
         // Determine content type based on file extension
         let contentType = 'application/octet-stream';
