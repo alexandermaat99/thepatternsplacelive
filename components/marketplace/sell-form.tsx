@@ -37,6 +37,14 @@ import { PATTERN_POINTS } from '@/lib/pattern-points';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/contexts/toast-context';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 interface SellFormProps {
   user: any;
@@ -79,6 +87,89 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
   const [yarnRequirements, setYarnRequirements] = useState<YarnRequirements | null>(null);
   const [sewnSample, setSewnSample] = useState(false);
   const [aiImageFlags, setAiImageFlags] = useState<AiImageFlag[]>([]);
+
+  // ---- Leaving before publishing: offer to save a draft ----
+  const isDirty = !!(
+    formData.title.trim() ||
+    formData.description.trim() ||
+    formData.details.trim() ||
+    formData.price.trim() ||
+    formData.category.trim() ||
+    formData.difficulty ||
+    formData.images.length ||
+    formData.files.length ||
+    sewnSample ||
+    fabricRequirements ||
+    yarnRequirements
+  );
+  const isDirtyRef = useRef(isDirty);
+  isDirtyRef.current = isDirty;
+  /** Set once the listing is saved/published or the designer chose to discard. */
+  const leavingRef = useRef(false);
+  /** An extra history entry, so the browser's back button lands here first. */
+  const guardArmedRef = useRef(false);
+  const [showLeaveDialog, setShowLeaveDialog] = useState(false);
+  const saveDraftButtonRef = useRef<HTMLButtonElement>(null);
+
+  const armGuard = () => {
+    if (guardArmedRef.current) return;
+    window.history.pushState(window.history.state, '', window.location.href);
+    guardArmedRef.current = true;
+  };
+
+  useEffect(() => {
+    if (isDirty) armGuard();
+  }, [isDirty]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (!guardArmedRef.current || leavingRef.current) return;
+      // Browser back used up the extra entry: ask before really leaving.
+      guardArmedRef.current = false;
+      if (isDirtyRef.current) setShowLeaveDialog(true);
+    };
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      // Reload / close tab: the browser shows its own "leave site?" prompt.
+      if (isDirtyRef.current && !leavingRef.current) e.preventDefault();
+    };
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('beforeunload', onBeforeUnload);
+    };
+  }, []);
+
+  /** After saving, replace this page in history so Back doesn't reopen an empty form. */
+  const leaveTo = (href: string) => router.replace(href);
+
+  const goBack = () => {
+    if (isDirty) setShowLeaveDialog(true);
+    else router.back();
+  };
+
+  const keepEditing = () => {
+    setShowLeaveDialog(false);
+    armGuard();
+  };
+
+  const discardAndLeave = () => {
+    leavingRef.current = true;
+    setShowLeaveDialog(false);
+    const here = window.location.href;
+    // Skip our extra entry too if it's still there.
+    window.history.go(guardArmedRef.current ? -2 : -1);
+    // Opened directly (nothing to go back to): go to My Products instead.
+    window.setTimeout(() => {
+      if (window.location.href === here) router.push('/dashboard/my-products');
+    }, 400);
+  };
+
+  const saveDraftAndLeave = () => {
+    setShowLeaveDialog(false);
+    if (!formData.title.trim()) armGuard(); // staying to add a title
+    void submitListing(true);
+  };
 
   // Scroll to error field when fieldErrors change
   useEffect(() => {
@@ -321,9 +412,10 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
         }
       }
 
+      leavingRef.current = true;
       if (asDraft) {
         showToast('Draft saved. Only you can see it. Publish it from My Products when it’s ready.', 'success');
-        router.push('/dashboard/my-products');
+        leaveTo('/dashboard/my-products');
         return;
       }
 
@@ -347,7 +439,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
         }
       }
 
-      router.push('/marketplace');
+      leaveTo('/marketplace');
     } catch (error) {
       console.error('Error creating product:', error);
       const errorMessage =
@@ -366,9 +458,39 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
   return (
     <>
       <FeesInfoModal isOpen={showFeesModal} onClose={() => setShowFeesModal(false)} />
+      <Dialog open={showLeaveDialog} onOpenChange={open => (open ? setShowLeaveDialog(true) : keepEditing())}>
+        <DialogContent
+          className="sm:max-w-md"
+          // Focus the safe choice, so pressing Enter never throws work away.
+          onOpenAutoFocus={e => {
+            e.preventDefault();
+            saveDraftButtonRef.current?.focus();
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>Save this listing as a draft?</DialogTitle>
+            <DialogDescription>
+              {formData.title.trim()
+                ? 'Only you can see drafts. Finish and publish it from My Products anytime.'
+                : 'Add a title first so you can find your draft later. Only you can see drafts.'}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col gap-2 sm:flex-row sm:gap-0 sm:space-x-2">
+            <Button variant="ghost" onClick={discardAndLeave}>
+              Discard
+            </Button>
+            <Button variant="outline" onClick={keepEditing}>
+              Keep editing
+            </Button>
+            <Button ref={saveDraftButtonRef} onClick={saveDraftAndLeave} disabled={isLoading}>
+              {formData.title.trim() ? 'Save draft' : 'Add a title'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         <div className="mb-6">
-          <Button variant="ghost" onClick={() => router.back()} className="flex items-center gap-2">
+          <Button variant="ghost" onClick={goBack} className="flex items-center gap-2">
             <ArrowLeft className="h-4 w-4" />
             Back
           </Button>
