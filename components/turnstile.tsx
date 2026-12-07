@@ -53,7 +53,9 @@ function loadScript(): Promise<void> {
  */
 export function useTurnstile() {
   const enabled = !!TURNSTILE_SITE_KEY;
-  const ref = useRef<HTMLDivElement>(null);
+  // Callback ref: the container can appear later (e.g. inside a dialog that
+  // only renders when open), and the widget must be created when it does.
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const widgetId = useRef<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const tokenRef = useRef<string | null>(null);
@@ -68,12 +70,12 @@ export function useTurnstile() {
   }, []);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !container) return;
     let cancelled = false;
     loadScript()
       .then(() => {
-        if (cancelled || !ref.current || !window.turnstile || widgetId.current) return;
-        widgetId.current = window.turnstile.render(ref.current, {
+        if (cancelled || !window.turnstile || widgetId.current) return;
+        widgetId.current = window.turnstile.render(container, {
           sitekey: TURNSTILE_SITE_KEY,
           appearance: 'interaction-only',
           size: 'flexible',
@@ -87,8 +89,9 @@ export function useTurnstile() {
       cancelled = true;
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current);
       widgetId.current = null;
+      publish(null);
     };
-  }, [enabled, publish]);
+  }, [enabled, container, publish]);
 
   const reset = useCallback(() => {
     if (!enabled) return;
@@ -125,7 +128,7 @@ export function useTurnstile() {
     token: enabled ? (token ?? undefined) : undefined,
     getToken,
     reset,
-    widget: enabled ? <div ref={ref} className="min-h-0" /> : null,
+    widget: enabled ? <div ref={setContainer} className="min-h-0" /> : null,
   };
 }
 
