@@ -68,8 +68,11 @@ export default function Home() {
         <div className="container mx-auto max-w-7xl px-4 py-14 sm:py-20 lg:py-24">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
             <div className="space-y-6">
-              <div className="inline-flex items-center rounded-full border bg-background/80 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur-sm">
-                Independent designers · Human-made · Never used to train AI
+              {/* One line on phones: shorter first word and slightly smaller text */}
+              <div className="inline-flex items-center whitespace-nowrap rounded-full border bg-background/80 px-2.5 py-1 text-[11px] font-medium text-muted-foreground shadow-sm backdrop-blur-sm sm:px-3 sm:text-xs">
+                <span className="sm:hidden">Indie</span>
+                <span className="hidden sm:inline">Independent</span>
+                &nbsp;designers · Human-made · Never used to train AI
               </div>
               <div className="space-y-4">
                 <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
