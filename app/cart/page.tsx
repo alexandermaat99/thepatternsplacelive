@@ -205,6 +205,18 @@ export default function CartPage() {
 
   const handleGuestCheckout = () => {
     setShowCheckoutAuthModal(false);
+    // Free patterns are delivered to an account, so guests can only buy paid items.
+    const hasFreeProducts = state.items.some(item => item.is_free || item.price === 0);
+    const hasPaidProducts =
+      state.items.some(item => !item.is_free && item.price > 0) || fabric.items.length > 0;
+    if (hasFreeProducts) {
+      alert(
+        hasPaidProducts
+          ? 'Free patterns need an account, so they will stay in your cart. Continuing to checkout for your other items.'
+          : 'Free patterns need an account. Please sign in to download them.'
+      );
+      if (!hasPaidProducts) return;
+    }
     proceedToStripeCheckout();
   };
 

@@ -27,6 +27,8 @@ type Body = {
   fulfillment?: unknown;
   /** Spend pattern points on the fabric (signed-in shoppers only). */
   usePoints?: unknown;
+  /** "Buy now" from a product page: on cancel, go back to that page, not the cart. */
+  buyNow?: unknown;
 };
 
 /**
@@ -245,7 +247,10 @@ export async function POST(request: NextRequest) {
       customer_email: user?.email || undefined,
       expires_at: Math.floor(Date.now() / 1000) + FABRIC_ORDER_SETTINGS.holdMinutes * 60,
       success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/cart${fabricOrder ? `?canceled=${fabricOrder.id}` : ''}`,
+      cancel_url:
+        body.buyNow === true && patternLines.length === 1 && !fabricOrder
+          ? `${origin}/marketplace/product/${patternLines[0].product.id}`
+          : `${origin}/cart${fabricOrder ? `?canceled=${fabricOrder.id}` : ''}`,
       metadata: {
         type: 'cart',
         transfer_group: transferGroup,
@@ -292,12 +297,16 @@ export async function POST(request: NextRequest) {
     await service.from('fabric_orders').update({ stripe_session_id: session.id }).eq('id', fabricOrder.id);
   }
   if (patternLines.length > 0) {
+    // orders_buyer_check requires buyer_id or buyer_email. A guest has neither
+    // until Stripe collects their email, so hold the row with a placeholder
+    // (.invalid never delivers); the webhook swaps in the real email on payment.
+    const pendingBuyerEmail = user?.email ?? `guest+${session.id}@pending.invalid`;
     const { error } = await service.from('orders').insert(
       patternLines.map(l => ({
         product_id: l.product.id,
         seller_id: l.product.user_id,
         buyer_id: user?.id ?? null,
-        buyer_email: user?.email ?? null,
+        buyer_email: pendingBuyerEmail,
         stripe_session_id: session.id,
         status: 'pending',
         amount: l.priceCents / 100,

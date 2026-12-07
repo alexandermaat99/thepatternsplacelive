@@ -12,13 +12,14 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { formatAmountForDisplay } from '@/lib/utils-client';
 import { ProductImageGallery } from '@/components/marketplace/product-image-gallery';
-import { ArrowLeft, ShoppingCart, Heart, ChevronDown, Edit, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ShoppingCart, Heart, ChevronDown, Edit, ShieldCheck, Zap } from 'lucide-react';
 import { useAuth } from '@/contexts/auth-context';
 import { useCart } from '@/contexts/cart-context';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useToast } from '@/contexts/toast-context';
 import { AuthPromptDialog } from '@/components/auth-prompt-dialog';
 import { FreeDownloadDialog } from '@/components/free-download-dialog';
+import { CheckoutAuthModal } from '@/components/checkout-auth-modal';
 import { linkifyText } from '@/lib/text-utils';
 import { getDifficultyLabel, getDifficultyColor } from '@/lib/constants';
 import { ProductFilesDownload } from '@/components/marketplace/product-files-download';
@@ -79,7 +80,9 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
   const [fromCart, setFromCart] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [showFreeDownloadDialog, setShowFreeDownloadDialog] = useState(false);
-  const { user, isAuthenticated } = useAuth();
+  const [isBuyingNow, setIsBuyingNow] = useState(false);
+  const [showBuyNowAuthModal, setShowBuyNowAuthModal] = useState(false);
+  const { user, isAuthenticated, loading: authLoading } = useAuth();
   const { addItem } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
   const { showToast } = useToast();
@@ -158,6 +161,36 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
       showToast('Failed to add item to cart. Please try again.', 'error');
       setIsLoading(false);
     }
+  };
+
+  // Buy now: check out just this pattern, straight to Stripe (the cart is left as is).
+  const startBuyNow = async () => {
+    setIsBuyingNow(true);
+    try {
+      const response = await fetch('/api/checkout/cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ patterns: [{ productId: product.id }], buyNow: true }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.url) {
+        throw new Error(data.error || 'Could not start checkout. Please try again.');
+      }
+      window.location.href = data.url;
+    } catch (error) {
+      console.error('Buy now error:', error);
+      showToast(error instanceof Error ? error.message : 'Could not start checkout.', 'error');
+      setIsBuyingNow(false);
+    }
+  };
+
+  const handleBuyNow = () => {
+    if (authLoading || isBuyingNow) return;
+    if (!user) {
+      setShowBuyNowAuthModal(true);
+      return;
+    }
+    startBuyNow();
   };
 
   const handleFreeDownload = async () => {
@@ -394,16 +427,39 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
                 )}
               </Button>
             ) : (
-              <Button onClick={handleAddToCart} className="w-full" size="lg" disabled={isLoading}>
-                {isLoading ? (
-                  'Adding...'
-                ) : (
-                  <>
-                    <ShoppingCart className="h-4 w-4 mr-2" />
-                    Add to Cart
-                  </>
-                )}
-              </Button>
+              <>
+                <Button
+                  onClick={handleBuyNow}
+                  className="w-full"
+                  size="lg"
+                  disabled={isBuyingNow || authLoading}
+                >
+                  {isBuyingNow ? (
+                    'Starting checkout...'
+                  ) : (
+                    <>
+                      <Zap className="h-4 w-4 mr-2" />
+                      Buy Now
+                    </>
+                  )}
+                </Button>
+                <Button
+                  onClick={handleAddToCart}
+                  variant="outline"
+                  className="w-full"
+                  size="lg"
+                  disabled={isLoading || isBuyingNow}
+                >
+                  {isLoading ? (
+                    'Adding...'
+                  ) : (
+                    <>
+                      <ShoppingCart className="h-4 w-4 mr-2" />
+                      Add to Cart
+                    </>
+                  )}
+                </Button>
+              </>
             )}
             <ShareButton
               productId={product.id}
@@ -502,6 +558,19 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
       <ProductReviews productId={product.id} />
 
       <AuthPromptDialog isOpen={showAuthDialog} onClose={() => setShowAuthDialog(false)} />
+
+      <CheckoutAuthModal
+        isOpen={showBuyNowAuthModal}
+        onClose={() => setShowBuyNowAuthModal(false)}
+        onGuestCheckout={() => {
+          setShowBuyNowAuthModal(false);
+          startBuyNow();
+        }}
+        onLoginSuccess={() => {
+          setShowBuyNowAuthModal(false);
+          startBuyNow();
+        }}
+      />
 
       <FreeDownloadDialog
         isOpen={showFreeDownloadDialog}

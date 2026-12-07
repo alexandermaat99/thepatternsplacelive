@@ -171,7 +171,7 @@ export async function handleCartCheckoutCompleted(session: Stripe.Checkout.Sessi
       .from('orders')
       .update({
         status: 'completed',
-        buyer_email: buyerEmail,
+        ...(buyerEmail && { buyer_email: buyerEmail }),
         total_amount: (amountCents + taxShare) / 100,
       })
       .eq('id', row.id)
