@@ -408,6 +408,10 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
           </div>
 
           <div className="space-y-3">
+            {/* Buyers: download their files here anytime */}
+            {!isOwner && (
+              <ProductFilesDownload productId={product.id} files={product.files} />
+            )}
             {isOwner ? (
               <Button
                 onClick={() => setIsEditModalOpen(true)}
