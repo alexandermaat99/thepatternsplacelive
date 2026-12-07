@@ -694,7 +694,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
           }
         }}
       >
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
           <DialogHeader>
             <DialogTitle>Edit Product</DialogTitle>
           </DialogHeader>
@@ -861,7 +861,8 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            {/* One column, like the sell form: two columns squeezed the fields and overflowed the box */}
+            <div className="space-y-6">
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <Label htmlFor="price">Price (USD)</Label>
@@ -1026,7 +1027,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
                   className={
                     fieldErrors.difficulty
                       ? 'rounded-md border border-red-500 focus-within:ring-1 focus-within:ring-red-500'
-                      : ''
+                      : 'rounded-md border border-input focus-within:ring-1 focus-within:ring-ring'
                   }
                 >
                   <select
