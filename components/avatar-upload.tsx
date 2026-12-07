@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { createClient } from '@/lib/supabase/client';
 import { cropAndCompressAvatar } from '@/lib/image-compression';
 import { Upload, X, Camera } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface AvatarUploadProps {

@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 
 interface CustomLoadingProps {
   size?: 'sm' | 'md' | 'lg';

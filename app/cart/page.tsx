@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { formatAmountForDisplay } from '@/lib/utils-client';
 import { ShoppingCart, Trash2, ArrowLeft, Lock, Award, Download } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { RemoveCartItemDialog } from '@/components/remove-cart-item-dialog';

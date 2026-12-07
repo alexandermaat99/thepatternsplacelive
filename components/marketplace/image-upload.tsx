@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { createClient } from '@/lib/supabase/client';
 import { Upload, X, Image as ImageIcon } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 
 interface ImageUploadProps {
   value?: string;

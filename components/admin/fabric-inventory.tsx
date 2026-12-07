@@ -20,7 +20,7 @@ import { FabricPhotosEditor } from '@/components/admin/fabric-photos-editor';
 import type { Fabric } from '@/types/fabric';
 import { formatBoltLabel, parseFabricSku } from '@/lib/fabric-sku';
 import { Download, Plus, Pencil, Ruler, Trash2, X, CopyPlus, ScanLine } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/safe-image';
 import venmoQrCode from '@/assets/venmoCode.png';
 
 interface FabricInventoryProps {
