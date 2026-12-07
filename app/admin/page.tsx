@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import {
+  BarChart3,
   Barcode,
   BookOpen,
   EyeOff,
@@ -19,6 +20,12 @@ export const metadata = { title: 'Admin', robots: { index: false } };
 type Tool = { href: string; label: string; description: string; icon: LucideIcon };
 
 const SECTIONS: { title: string; tools: Tool[] }[] = [
+  {
+    title: 'Sales',
+    tools: [
+      { href: '/admin/sales', label: 'Sales', description: 'Pattern sales and page views by designer', icon: BarChart3 },
+    ],
+  },
   {
     title: 'Listings & shoppers',
     tools: [
