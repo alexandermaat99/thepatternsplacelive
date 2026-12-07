@@ -206,11 +206,12 @@ export default async function SellerPage({ params }: SellerPageProps) {
 
       {products && products.length > 0 ? (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {products.map(product => (
+          {products.map((product, index) => (
             <ProductCard
               key={product.id}
               product={product}
               adminHidden={moderation.has(product.id)}
+              priority={index < 4}
             />
           ))}
         </div>

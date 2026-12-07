@@ -1,7 +1,8 @@
 'use client';
 
 import { safeRedirectPath } from '@/lib/safe-redirect';
-import { friendlyAuthError, useTurnstile } from '@/components/turnstile';
+import { useTurnstile } from '@/components/turnstile';
+import { friendlyAuthError } from '@/lib/auth-errors';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';

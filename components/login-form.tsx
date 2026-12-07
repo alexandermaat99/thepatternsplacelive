@@ -1,7 +1,8 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { friendlyAuthError, useTurnstile } from '@/components/turnstile';
+import { useTurnstile } from '@/components/turnstile';
+import { friendlyAuthError } from '@/lib/auth-errors';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';

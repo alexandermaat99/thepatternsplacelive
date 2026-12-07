@@ -56,6 +56,9 @@ export function useTurnstile() {
   // Callback ref: the container can appear later (e.g. inside a dialog that
   // only renders when open), and the widget must be created when it does.
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
+  // Only take up space when Cloudflare actually shows the "Verify you are
+  // human" box; otherwise the check runs invisibly and the form looks normal.
+  const [interactive, setInteractive] = useState(false);
   const widgetId = useRef<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const tokenRef = useRef<string | null>(null);
@@ -82,6 +85,8 @@ export function useTurnstile() {
           callback: (t: string) => publish(t),
           'expired-callback': () => publish(null),
           'error-callback': () => publish(null),
+          'before-interactive-callback': () => setInteractive(true),
+          'after-interactive-callback': () => setInteractive(false),
         });
       })
       .catch(() => {});
@@ -90,6 +95,7 @@ export function useTurnstile() {
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current);
       widgetId.current = null;
       publish(null);
+      setInteractive(false);
     };
   }, [enabled, container, publish]);
 
@@ -128,13 +134,14 @@ export function useTurnstile() {
     token: enabled ? (token ?? undefined) : undefined,
     getToken,
     reset,
-    widget: enabled ? <div ref={setContainer} className="min-h-0" /> : null,
+    // Out of the layout (so no empty gap) until the box is shown, then full
+    // width with rounded corners to match the form fields.
+    widget: enabled ? (
+      <div
+        ref={setContainer}
+        className={interactive ? 'w-full overflow-hidden rounded-md' : 'pointer-events-none absolute h-0 w-0 overflow-hidden'}
+      />
+    ) : null,
   };
 }
 
-/** Supabase's CAPTCHA errors are technical; show something a person can act on. */
-export function friendlyAuthError(message: string): string {
-  return /captcha/i.test(message)
-    ? "We couldn't confirm you're not a bot. Please refresh the page and try again. If you use an ad blocker, allowing this site can help."
-    : message;
-}

@@ -53,6 +53,8 @@ interface ProductCardProps {
   adminHidden?: boolean;
   /** Sell-form preview: no reviews fetch, no links, no favorite button. */
   preview?: boolean;
+  /** Above the fold (first row): load the photo right away instead of lazily. */
+  priority?: boolean;
 }
 
 export function ProductCard({
@@ -60,6 +62,7 @@ export function ProductCard({
   hideFavorite = false,
   adminHidden = false,
   preview = false,
+  priority = false,
 }: ProductCardProps) {
   const router = useRouter();
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -155,6 +158,7 @@ export function ProductCard({
               fill
               className="object-cover"
               sizes="(max-width: 1023px) 50vw, 300px"
+              preload={priority}
             />
           ) : (
             <div className="w-full h-full bg-muted flex items-center justify-center">
