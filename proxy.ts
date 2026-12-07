@@ -2,6 +2,12 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
 
 export async function proxy(request: NextRequest) {
+  // A sign-up spam bot (Dec 2026) sends a malformed user agent that starts with
+  // a literal quote mark ("Mozilla/5.0 ...). No real browser does that.
+  if (request.headers.get('user-agent')?.startsWith('"')) {
+    return new NextResponse('Forbidden', { status: 403 });
+  }
+
   const url = request.nextUrl.clone();
   const protocol =
     request.headers.get('x-forwarded-proto') || (url.protocol === 'https:' ? 'https' : 'http');
@@ -58,13 +64,13 @@ export async function proxy(request: NextRequest) {
   // Content Security Policy - Stripe Connect + Google Analytics/GTM/Ads
   const cspDirectives = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://js.stripe.com https://connect.stripe.com https://connect-js.stripe.com https://b.stripecdn.com https://hooks.stripe.com https://va.vercel-scripts.com",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://js.stripe.com https://connect.stripe.com https://connect-js.stripe.com https://b.stripecdn.com https://hooks.stripe.com https://va.vercel-scripts.com https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https: blob:",
     "worker-src 'self' blob:",
-    "connect-src 'self' https://*.supabase.co https://*.supabase.in https://api.stripe.com https://connect-js.stripe.com https://connect.stripe.com https://js.stripe.com https://hooks.stripe.com https://b.stripecdn.com https://www.google-analytics.com https://www.googletagmanager.com https://www.google.com https://vitals.vercel-insights.com https://*.google-analytics.com https://*.analytics.google.com https://analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://ad.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net",
-    "frame-src 'self' https://www.googletagmanager.com https://js.stripe.com https://hooks.stripe.com https://connect.stripe.com https://connect-js.stripe.com https://td.doubleclick.net",
+    "connect-src 'self' https://*.supabase.co https://*.supabase.in https://api.stripe.com https://connect-js.stripe.com https://connect.stripe.com https://js.stripe.com https://hooks.stripe.com https://b.stripecdn.com https://www.google-analytics.com https://www.googletagmanager.com https://www.google.com https://vitals.vercel-insights.com https://*.google-analytics.com https://*.analytics.google.com https://analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://ad.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://challenges.cloudflare.com",
+    "frame-src 'self' https://www.googletagmanager.com https://js.stripe.com https://hooks.stripe.com https://connect.stripe.com https://connect-js.stripe.com https://td.doubleclick.net https://challenges.cloudflare.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

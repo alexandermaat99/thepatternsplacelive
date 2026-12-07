@@ -1,6 +1,7 @@
 'use client';
 
 import { safeRedirectPath } from '@/lib/safe-redirect';
+import { useTurnstile } from '@/components/turnstile';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ export function SignUpForm({ className, ...props }: React.ComponentPropsWithoutR
   const [password, setPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const captcha = useTurnstile();
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -115,10 +117,16 @@ export function SignUpForm({ className, ...props }: React.ComponentPropsWithoutR
     }
 
     try {
+      if (!captcha.ready) {
+        setError("Just a moment while we check you're not a bot, then try again.");
+        setIsLoading(false);
+        return;
+      }
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
+          captchaToken: captcha.token,
           // After confirming, land signed in where they started (same-site only)
           emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(
             safeRedirectPath(redirectUrl, '/dashboard')
@@ -157,6 +165,7 @@ export function SignUpForm({ className, ...props }: React.ComponentPropsWithoutR
           : '/auth/sign-up-success';
       router.push(successUrl);
     } catch (error: unknown) {
+      captcha.reset(); // tokens are single-use
       // Provide a clearer message when the email is already in use
       if (error instanceof Error) {
         const message = error.message.toLowerCase();
@@ -317,6 +326,7 @@ export function SignUpForm({ className, ...props }: React.ComponentPropsWithoutR
                   onChange={e => setRepeatPassword(e.target.value)}
                 />
               </div>
+              {captcha.widget}
               {error && <p className="text-sm text-red-500">{error}</p>}
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? 'Creating an account...' : 'Sign up'}
