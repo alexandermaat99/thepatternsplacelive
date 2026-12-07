@@ -3,7 +3,7 @@ import { ProductCard } from '@/components/marketplace/product-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Package, Plus } from 'lucide-react';
+import { Package, Plus, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { ProductActions } from '@/components/product-actions';
 import { BackButton } from '@/components/back-button';
@@ -64,12 +64,20 @@ export default async function MyProductsPage() {
           </h1>
           <p className="text-muted-foreground">Manage your products and track their performance</p>
         </div>
-        <Link href="/marketplace/sell" className="w-full sm:w-auto">
-          <Button className="flex items-center gap-2 w-full sm:w-auto">
-            <Plus className="h-4 w-4" />
-            Add New Product
-          </Button>
-        </Link>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <Link href="/dashboard/discount-codes" className="w-full sm:w-auto">
+            <Button variant="outline" className="flex items-center gap-2 w-full sm:w-auto">
+              <Tag className="h-4 w-4" />
+              Discount codes
+            </Button>
+          </Link>
+          <Link href="/marketplace/sell" className="w-full sm:w-auto">
+            <Button className="flex items-center gap-2 w-full sm:w-auto">
+              <Plus className="h-4 w-4" />
+              Add New Product
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Stats Cards */}
