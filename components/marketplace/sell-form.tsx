@@ -16,6 +16,16 @@ import { ListingPreview } from '@/components/marketplace/listing-preview';
 import { SewnSampleInput } from '@/components/marketplace/sewn-sample';
 import { sendAiImageFlags, type AiImageFlag } from '@/lib/listing-flags';
 import { normalizeFabricRequirements, type FabricRequirements } from '@/lib/fabric-requirements';
+import {
+  CraftPicker,
+  YarnRequirementsInput,
+} from '@/components/marketplace/yarn-requirements-input';
+import {
+  normalizeYarnRequirements,
+  usesYarn,
+  type Craft,
+  type YarnRequirements,
+} from '@/lib/yarn-requirements';
 import { CategoryInput, linkCategoriesToProduct } from '@/components/marketplace/category-input';
 import { ArrowLeft, Info, Award } from 'lucide-react';
 import Link from 'next/link';
@@ -65,6 +75,8 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
     is_free: !canSell,
   });
   const [fabricRequirements, setFabricRequirements] = useState<FabricRequirements | null>(null);
+  const [craft, setCraft] = useState<Craft>('sewing');
+  const [yarnRequirements, setYarnRequirements] = useState<YarnRequirements | null>(null);
   const [sewnSample, setSewnSample] = useState(false);
   const [aiImageFlags, setAiImageFlags] = useState<AiImageFlag[]>([]);
 
@@ -211,9 +223,15 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
       }
 
       const supabase = createClient();
-      const { data: product, error } = await supabase
-        .from('products')
-        .insert({
+      const fabric = usesYarn(craft) ? null : normalizeFabricRequirements(fabricRequirements);
+      const yarn = usesYarn(craft) ? normalizeYarnRequirements(yarnRequirements) : null;
+      // Only sent when used, so listing still works before
+      // sql/add-craft-and-yarn-requirements.sql has been run.
+      const craftFields = {
+        ...(craft !== 'sewing' && { craft }),
+        ...(yarn && { yarn_requirements: yarn }),
+      };
+      const listing = {
           title: formData.title,
           description: formData.description,
           details: formData.details || null,
@@ -227,13 +245,23 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
           user_id: user.id,
           is_active: true,
           is_free: isFree,
-          ...(normalizeFabricRequirements(fabricRequirements) && {
-            fabric_requirements: normalizeFabricRequirements(fabricRequirements),
-          }),
+          ...(fabric && { fabric_requirements: fabric }),
           ...(sewnSample && { sewn_sample: true }),
-        })
+      };
+      let { data: product, error } = await supabase
+        .from('products')
+        .insert({ ...listing, ...craftFields })
         .select()
         .single();
+      if (error?.code === 'PGRST204' && Object.keys(craftFields).length > 0) {
+        // The craft/yarn columns don't exist yet: list it without them.
+        console.warn('Craft/yarn columns missing; run sql/add-craft-and-yarn-requirements.sql');
+        ({ data: product, error } = await supabase
+          .from('products')
+          .insert(listing)
+          .select()
+          .single());
+      }
 
       if (error) throw error;
 
@@ -658,7 +686,20 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                   )}
                 </div>
 
-                <FabricRequirementsInput value={fabricRequirements} onChange={setFabricRequirements} />
+                <CraftPicker value={craft} onChange={setCraft} />
+
+                {usesYarn(craft) ? (
+                  <YarnRequirementsInput
+                    craft={craft}
+                    value={yarnRequirements}
+                    onChange={setYarnRequirements}
+                  />
+                ) : (
+                  <FabricRequirementsInput
+                    value={fabricRequirements}
+                    onChange={setFabricRequirements}
+                  />
+                )}
 
                 {user && (
                   <>
@@ -682,7 +723,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                       )}
                     </div>
 
-                    <SewnSampleInput checked={sewnSample} onChange={setSewnSample} />
+                    <SewnSampleInput checked={sewnSample} onChange={setSewnSample} craft={craft} />
 
                     <div>
                       <DigitalFileUpload
@@ -726,6 +767,8 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
             categories={formData.category}
             username={profile?.username ?? null}
             fabricRequirements={fabricRequirements}
+            craft={craft}
+            yarnRequirements={yarnRequirements}
             sewnSample={sewnSample}
           />
         </div>

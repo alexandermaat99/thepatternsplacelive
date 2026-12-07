@@ -19,6 +19,17 @@ import { FabricRequirementsInput } from '@/components/marketplace/fabric-require
 import { SewnSampleInput } from '@/components/marketplace/sewn-sample';
 import { sendAiImageFlags, type AiImageFlag } from '@/lib/listing-flags';
 import { normalizeFabricRequirements, type FabricRequirements } from '@/lib/fabric-requirements';
+import {
+  CraftPicker,
+  YarnRequirementsInput,
+} from '@/components/marketplace/yarn-requirements-input';
+import {
+  normalizeCraft,
+  normalizeYarnRequirements,
+  usesYarn,
+  type Craft,
+  type YarnRequirements,
+} from '@/lib/yarn-requirements';
 import { CategoryInput, linkCategoriesToProduct } from '@/components/marketplace/category-input';
 import { useAuth } from '@/contexts/auth-context';
 import { useRouter } from 'next/navigation';
@@ -109,6 +120,8 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
   });
   const [fabricRequirements, setFabricRequirements] = useState<FabricRequirements | null>(null);
   const [sewnSample, setSewnSample] = useState(false);
+  const [craft, setCraft] = useState<Craft>('sewing');
+  const [yarnRequirements, setYarnRequirements] = useState<YarnRequirements | null>(null);
   const [aiImageFlags, setAiImageFlags] = useState<AiImageFlag[]>([]);
 
   // Scroll to error field when fieldErrors change
@@ -171,6 +184,8 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
 
           setFabricRequirements(normalizeFabricRequirements((product as any).fabric_requirements));
           setSewnSample(!!(product as any).sewn_sample);
+          setCraft(normalizeCraft((product as any).craft));
+          setYarnRequirements(normalizeYarnRequirements((product as any).yarn_requirements));
           setFormData({
             title: product.title,
             description: product.description,
@@ -189,6 +204,8 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
           // Fallback to old category field
           setFabricRequirements(normalizeFabricRequirements((product as any).fabric_requirements));
           setSewnSample(!!(product as any).sewn_sample);
+          setCraft(normalizeCraft((product as any).craft));
+          setYarnRequirements(normalizeYarnRequirements((product as any).yarn_requirements));
           setFormData({
             title: product.title,
             description: product.description,
@@ -495,7 +512,14 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
         updated_at: new Date().toISOString(),
         // Only send once the column exists (sql/add-fabric-requirements.sql)
         ...('fabric_requirements' in (product as any) && {
-          fabric_requirements: normalizeFabricRequirements(fabricRequirements),
+          fabric_requirements: usesYarn(craft)
+            ? null
+            : normalizeFabricRequirements(fabricRequirements),
+        }),
+        // Only send once the columns exist (sql/add-craft-and-yarn-requirements.sql)
+        ...('craft' in (product as any) && { craft }),
+        ...('yarn_requirements' in (product as any) && {
+          yarn_requirements: usesYarn(craft) ? normalizeYarnRequirements(yarnRequirements) : null,
         }),
         // Only send once the column exists (sql/add-trust-and-fabric-points.sql)
         ...('sewn_sample' in (product as any) && { sewn_sample: sewnSample }),
@@ -1012,7 +1036,20 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
                 )}
               </div>
 
-              <FabricRequirementsInput value={fabricRequirements} onChange={setFabricRequirements} />
+              {'craft' in (product as any) && <CraftPicker value={craft} onChange={setCraft} />}
+
+              {usesYarn(craft) ? (
+                <YarnRequirementsInput
+                  craft={craft}
+                  value={yarnRequirements}
+                  onChange={setYarnRequirements}
+                />
+              ) : (
+                <FabricRequirementsInput
+                  value={fabricRequirements}
+                  onChange={setFabricRequirements}
+                />
+              )}
             </div>
 
             {!authLoading && user && (
@@ -1037,7 +1074,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
                   )}
                 </div>
 
-                <SewnSampleInput checked={sewnSample} onChange={setSewnSample} />
+                <SewnSampleInput checked={sewnSample} onChange={setSewnSample} craft={craft} />
 
                 <div>
                   <DigitalFileUpload

@@ -3,6 +3,8 @@
 import { FoundingDesignerBadge } from '@/components/marketplace/founding-designer-badge';
 import { FabricRequirementsDisplay } from '@/components/marketplace/fabric-requirements-display';
 import { normalizeFabricRequirements } from '@/lib/fabric-requirements';
+import { YarnRequirementsDisplay } from '@/components/marketplace/yarn-requirements-display';
+import { normalizeCraft, normalizeYarnRequirements } from '@/lib/yarn-requirements';
 import { PatternFabricSuggestions } from '@/components/marketplace/pattern-fabric-suggestions';
 import type { OrderableFabric } from '@/lib/fabric-match';
 import React, { useState, useEffect } from 'react';
@@ -42,6 +44,8 @@ interface Product {
   description: string;
   details?: string | null;
   fabric_requirements?: unknown;
+  craft?: string | null;
+  yarn_requirements?: unknown;
   price: number;
   currency: string;
   image_url?: string;
@@ -72,6 +76,8 @@ interface ProductDetailProps {
 
 export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
   const fabricRequirements = normalizeFabricRequirements(product.fabric_requirements);
+  const craft = normalizeCraft(product.craft);
+  const yarnRequirements = normalizeYarnRequirements(product.yarn_requirements);
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
@@ -394,7 +400,9 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
               {product.sample_verified ? (
                 <VerifiedSampleBadge className="text-sm px-2.5 py-0.5" />
               ) : (
-                product.sewn_sample && <SewnSampleBadge className="text-sm px-2.5 py-0.5" />
+                product.sewn_sample && (
+                  <SewnSampleBadge className="text-sm px-2.5 py-0.5" craft={craft} />
+                )
               )}
             </div>
           </div>
@@ -496,6 +504,12 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
           {fabricRequirements && (
             <div className="border-t pt-4">
               <FabricRequirementsDisplay requirements={fabricRequirements} />
+            </div>
+          )}
+          {/* Yarn needed (knitting and crochet patterns) */}
+          {yarnRequirements && (
+            <div className="border-t pt-4">
+              <YarnRequirementsDisplay requirements={yarnRequirements} craft={craft} />
             </div>
           )}
           {fabricRequirements && fabricOptions && fabricOptions.length > 0 && (

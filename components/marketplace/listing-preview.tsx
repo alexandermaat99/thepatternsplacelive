@@ -4,6 +4,13 @@ import { Eye } from 'lucide-react';
 import { ProductCard } from '@/components/marketplace/product-card';
 import { FabricRequirementsDisplay } from '@/components/marketplace/fabric-requirements-display';
 import { normalizeFabricRequirements, type FabricRequirements } from '@/lib/fabric-requirements';
+import { YarnRequirementsDisplay } from '@/components/marketplace/yarn-requirements-display';
+import {
+  normalizeYarnRequirements,
+  usesYarn,
+  type Craft,
+  type YarnRequirements,
+} from '@/lib/yarn-requirements';
 import { getDifficultyLabel } from '@/lib/constants';
 import { formatCents } from '@/lib/fabric-orders';
 
@@ -21,6 +28,8 @@ export function ListingPreview({
   categories,
   username,
   fabricRequirements,
+  craft = 'sewing',
+  yarnRequirements = null,
   sewnSample = false,
 }: {
   title: string;
@@ -32,6 +41,8 @@ export function ListingPreview({
   categories: string;
   username: string | null;
   fabricRequirements: FabricRequirements | null;
+  craft?: Craft;
+  yarnRequirements?: YarnRequirements | null;
   sewnSample?: boolean;
 }) {
   const priceNumber = isFree ? 0 : parseFloat(price) || 0;
@@ -39,7 +50,9 @@ export function ListingPreview({
     .split(',')
     .map(c => c.trim())
     .filter(Boolean);
-  const requirements = normalizeFabricRequirements(fabricRequirements);
+  const yarnBased = usesYarn(craft);
+  const requirements = yarnBased ? null : normalizeFabricRequirements(fabricRequirements);
+  const yarn = yarnBased ? normalizeYarnRequirements(yarnRequirements) : null;
 
   const product = {
     id: 'preview',
@@ -53,6 +66,7 @@ export function ListingPreview({
     difficulty: difficulty || null,
     is_free: isFree,
     sewn_sample: sewnSample,
+    craft,
     profiles: username ? { username } : undefined,
     product_categories: categoryList.map(name => ({
       category: { id: name, name, slug: name.toLowerCase().replace(/\s+/g, '-') },
@@ -84,9 +98,13 @@ export function ListingPreview({
         </p>
         {requirements ? (
           <FabricRequirementsDisplay requirements={requirements} />
+        ) : yarn ? (
+          <YarnRequirementsDisplay requirements={yarn} craft={craft} />
         ) : (
           <p className="text-xs text-muted-foreground">
-            Tip: add &quot;Fabric needed&quot; so buyers know how much fabric to buy.
+            {yarnBased
+              ? 'Tip: add "Yarn needed" so buyers know whether their yarn will work.'
+              : 'Tip: add "Fabric needed" so buyers know how much fabric to buy.'}
           </p>
         )}
       </div>
