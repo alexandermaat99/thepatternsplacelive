@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTurnstile } from '@/components/turnstile';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,6 +41,7 @@ export function AuthModal({
   const [repeatPassword, setRepeatPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const captcha = useTurnstile();
   const router = useRouter();
 
   // Reset state when modal opens
@@ -61,9 +63,15 @@ export function AuthModal({
     setError(null);
 
     try {
+      if (!captcha.ready) {
+        setError("Just a moment while we check you're not a bot, then try again.");
+        setIsLoading(false);
+        return;
+      }
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
+        options: { captchaToken: captcha.token },
       });
 
       if (signInError) {
@@ -94,6 +102,7 @@ export function AuthModal({
         if (destination) window.location.href = destination;
       }
     } catch (err: unknown) {
+      captcha.reset(); // tokens are single-use
       const message =
         err && typeof err === 'object' && 'message' in err && typeof (err as Error).message === 'string'
           ? (err as Error).message
@@ -131,10 +140,16 @@ export function AuthModal({
     }
 
     try {
+      if (!captcha.ready) {
+        setError("Just a moment while we check you're not a bot, then try again.");
+        setIsLoading(false);
+        return;
+      }
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
+          captchaToken: captcha.token,
           // After confirming, land signed in where they started (same-site only)
           emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(
             safeRedirectPath(redirectUrl ?? window.location.pathname, '/dashboard')
@@ -168,6 +183,7 @@ export function AuthModal({
       // Show success view
       setView('signup-success');
     } catch (error: unknown) {
+      captcha.reset(); // tokens are single-use
       // Provide a clearer message when the email is already in use
       if (error instanceof Error) {
         const message = error.message.toLowerCase();
@@ -198,12 +214,19 @@ export function AuthModal({
     setError(null);
 
     try {
+      if (!captcha.ready) {
+        setError("Just a moment while we check you're not a bot, then try again.");
+        setIsLoading(false);
+        return;
+      }
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/confirm?next=/auth/update-password`,
+        captchaToken: captcha.token,
       });
       if (error) throw error;
       setView('check-email');
     } catch (error: unknown) {
+      captcha.reset(); // tokens are single-use
       setError(error instanceof Error ? error.message : 'An error occurred');
     } finally {
       setIsLoading(false);
@@ -499,6 +522,14 @@ export function AuthModal({
           {view === 'forgot-password' && renderForgotPasswordForm()}
           {view === 'check-email' && renderCheckEmail()}
           {view === 'signup-success' && renderSignUpSuccess()}
+          {/* Bot check (shared by the login, sign-up and reset views; usually invisible) */}
+          <div
+            className={
+              view === 'login' || view === 'signup' || view === 'forgot-password' ? 'px-6 pb-4' : 'hidden'
+            }
+          >
+            {captcha.widget}
+          </div>
         </div>
       </DialogContent>
     </Dialog>

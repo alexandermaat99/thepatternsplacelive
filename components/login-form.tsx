@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import { useTurnstile } from '@/components/turnstile';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,6 +17,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const captcha = useTurnstile();
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -99,10 +101,16 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
     setError(null);
 
     try {
+      if (!captcha.ready) {
+        setError("Just a moment while we check you're not a bot, then try again.");
+        setIsLoading(false);
+        return;
+      }
       // Sign in with email and password
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
+        options: { captchaToken: captcha.token },
       });
 
       if (signInError) {
@@ -133,6 +141,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
       // This is more reliable than router.push for authentication flows
       window.location.href = destination;
     } catch (error: unknown) {
+      captcha.reset(); // tokens are single-use
       console.error('Login error:', error);
       setError(
         error instanceof Error ? error.message : 'An error occurred during login. Please try again.'
@@ -220,6 +229,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
                   onChange={e => setPassword(e.target.value)}
                 />
               </div>
+              {captcha.widget}
               {error && <p className="text-sm text-red-500">{error}</p>}
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? 'Logging in...' : 'Login'}

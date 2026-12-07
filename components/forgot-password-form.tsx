@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useTurnstile } from '@/components/turnstile';
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +22,7 @@ export function ForgotPasswordForm({
 }: React.ComponentPropsWithoutRef<"div">) {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const captcha = useTurnstile();
   const [success, setSuccess] = useState(false);
   // Set when /auth/confirm couldn't use a reset link (expired, already used,
   // or opened in a different browser than the one that requested it).
@@ -41,14 +43,20 @@ export function ForgotPasswordForm({
       // The reset link lands on /auth/confirm, which signs the user in and then
       // sends them to the update-password page. /auth/confirm must be in the
       // Supabase Redirect URLs allow-list (Auth > URL Configuration).
+      if (!captcha.ready) {
+        setError("Just a moment while we check you're not a bot, then try again.");
+        return;
+      }
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/confirm?next=/auth/update-password`,
+        captchaToken: captcha.token,
       });
       if (error) throw error;
       setSuccess(true);
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
     } finally {
+      captcha.reset(); // tokens are single-use
       setIsLoading(false);
     }
   };
@@ -98,6 +106,7 @@ export function ForgotPasswordForm({
                     Enter your email to get a new one.
                   </p>
                 )}
+                {captcha.widget}
                 {error && <p className="text-sm text-red-500">{error}</p>}
                 <Button type="submit" className="w-full" disabled={isLoading}>
                   {isLoading ? "Sending..." : "Send reset email"}
