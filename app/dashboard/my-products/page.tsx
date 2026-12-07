@@ -7,6 +7,8 @@ import { Package, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { ProductActions } from '@/components/product-actions';
 import { BackButton } from '@/components/back-button';
+import { ListingVisibilityButton } from '@/components/marketplace/listing-visibility-button';
+import { unlistedLabel } from '@/lib/listing-completeness';
 
 export default async function MyProductsPage() {
   const supabase = await createClient();
@@ -82,7 +84,7 @@ export default async function MyProductsPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Active Products</CardTitle>
+            <CardTitle className="text-sm font-medium">Live</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">{activeProducts.length}</div>
@@ -90,7 +92,7 @@ export default async function MyProductsPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Inactive Products</CardTitle>
+            <CardTitle className="text-sm font-medium">Drafts &amp; hidden</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-orange-600">{inactiveProducts.length}</div>
@@ -102,14 +104,17 @@ export default async function MyProductsPage() {
       {activeProducts.length > 0 && (
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-4">
-            <h2 className="text-xl font-semibold">Active Products</h2>
+            <h2 className="text-xl font-semibold">Live</h2>
             <Badge variant="default">{activeProducts.length}</Badge>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {activeProducts.map(product => (
-              <div key={product.id} className="relative">
-                <ProductCard product={product} hideFavorite={true} />
-                <ProductActions product={product} />
+              <div key={product.id} className="space-y-2">
+                <div className="relative">
+                  <ProductCard product={product} hideFavorite={true} />
+                  <ProductActions product={product} />
+                </div>
+                <ListingVisibilityButton productId={product.id} active className="w-full" />
               </div>
             ))}
           </div>
@@ -120,14 +125,24 @@ export default async function MyProductsPage() {
       {inactiveProducts.length > 0 && (
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-4">
-            <h2 className="text-xl font-semibold">Inactive Products</h2>
+            <h2 className="text-xl font-semibold">Drafts &amp; hidden</h2>
             <Badge variant="secondary">{inactiveProducts.length}</Badge>
           </div>
+          <p className="-mt-2 mb-4 text-sm text-muted-foreground">
+            Only you can see these. Publish when they&apos;re ready.
+          </p>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {inactiveProducts.map(product => (
-              <div key={product.id} className="relative opacity-60">
-                <ProductCard product={product} hideFavorite={true} />
-                <ProductActions product={product} />
+              <div key={product.id} className="space-y-2">
+                <div className="relative">
+                  <ProductCard
+                    product={product}
+                    hideFavorite={true}
+                    unlistedLabel={unlistedLabel(product)}
+                  />
+                  <ProductActions product={product} />
+                </div>
+                <ListingVisibilityButton productId={product.id} active={false} className="w-full" />
               </div>
             ))}
           </div>

@@ -303,6 +303,14 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
       errors.files = 'Please upload at least one PDF file';
     }
 
+    // Drafts and hidden listings only need a title; the rest is required
+    // to publish.
+    if (!formData.is_active) {
+      for (const key of Object.keys(errors) as (keyof FieldErrors)[]) {
+        if (key !== 'title') delete errors[key];
+      }
+    }
+
     // Set errors immediately
     if (Object.keys(errors).length > 0) {
       const firstErrorField = Object.keys(errors)[0];
@@ -330,7 +338,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
       setIsLoading(true);
 
       // Validate price (additional check for consistency)
-      if (!formData.is_free) {
+      if (formData.is_active && !formData.is_free) {
         const price = parseFloat(formData.price);
         if (!formData.price || formData.price.trim() === '') {
           setFieldErrors({ price: 'Please enter a price' });
@@ -362,12 +370,17 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
         }
       }
 
-      const price = formData.is_free ? 0 : parseFloat(formData.price);
+      const parsedPrice = parseFloat(formData.price);
+      const price = formData.is_free
+        ? 0
+        : Number.isFinite(parsedPrice) && parsedPrice >= 0
+          ? parsedPrice
+          : 0; // only possible for an unpublished draft
 
       const isFree = formData.is_free;
 
-      // If saving as paid, require an approved Stripe account (check on submit for accuracy)
-      if (!isFree) {
+      // If publishing as paid, require an approved Stripe account (check on submit for accuracy)
+      if (!isFree && formData.is_active) {
         const res = await fetch('/api/can-sell');
         const data = await res.json();
         if (!data.canSell) {
@@ -381,7 +394,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
       }
 
       // Additional validation (should already be caught by validateForm, but double-check)
-      if (!formData.files || formData.files.length === 0) {
+      if (formData.is_active && (!formData.files || formData.files.length === 0)) {
         setFieldErrors({ files: 'Please upload at least one PDF file for your product' });
         setIsLoading(false);
         return;
@@ -499,7 +512,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
       // Prepare update data - always include description to ensure it updates
       const updateData: any = {
         title: formData.title.trim(),
-        description: sanitizedDescription || null, // Always include, even if empty
+        description: sanitizedDescription || '', // Always include, even if empty
         details: sanitizedDetails || null,
         price: price,
         category: formData.category.trim(),
@@ -632,6 +645,15 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
           `Product updated successfully, but there was an issue linking categories: ${errorMessage}. Please check the console for details.`
         );
         // Don't fail the whole operation if category linking fails
+      }
+
+      // First publish of a draft earns the listing points (once per listing).
+      if (!product.is_active && formData.is_active) {
+        fetch('/api/pattern-points/award', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'list', productId: product.id }),
+        }).catch(() => {});
       }
 
       // Success - close modal first, then refresh
@@ -1109,8 +1131,12 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
                 onChange={e => setFormData({ ...formData, is_active: e.target.checked })}
                 className="rounded border-gray-300"
               />
-              <Label htmlFor="is_active">Product is active (visible in marketplace)</Label>
+              <Label htmlFor="is_active">Published (shoppers can see it)</Label>
             </div>
+            <p className="-mt-2 text-xs text-muted-foreground">
+              Unchecked, it&apos;s a draft or hidden listing that only you can see. Drafts only
+              need a title; publishing needs everything filled in.
+            </p>
 
             <DialogFooter className="flex-col-reverse sm:flex-row gap-2 sm:gap-0">
               <Button

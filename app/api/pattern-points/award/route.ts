@@ -45,12 +45,15 @@ export async function POST(request: NextRequest) {
 
     const { data: product } = await supabase
       .from('products')
-      .select('id, user_id, created_at')
+      .select('id, user_id, created_at, updated_at, is_active')
       .eq('id', productId)
       .single();
-    const isRecent =
-      product && Date.now() - new Date(product.created_at).getTime() < 30 * 60 * 1000;
-    if (!product || product.user_id !== user.id || !isRecent) {
+    // Live listings only (drafts earn points when published). "Recent" is
+    // created or last saved in the past 30 minutes, so publishing an older
+    // draft still counts; the ledger still allows one award per listing.
+    const recent = (t?: string | null) => !!t && Date.now() - new Date(t).getTime() < 30 * 60 * 1000;
+    const isRecent = product && (recent(product.created_at) || recent(product.updated_at));
+    if (!product || product.user_id !== user.id || !product.is_active || !isRecent) {
       return NextResponse.json({ error: 'Not eligible' }, { status: 403 });
     }
 

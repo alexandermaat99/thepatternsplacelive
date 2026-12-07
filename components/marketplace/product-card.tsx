@@ -55,6 +55,8 @@ interface ProductCardProps {
   preview?: boolean;
   /** Above the fold (first row): load the photo right away instead of lazily. */
   priority?: boolean;
+  /** Seller's own dashboard: "Draft" or "Hidden" strip on unlisted listings. */
+  unlistedLabel?: 'Draft' | 'Hidden' | null;
 }
 
 // Matches FoundingDesignerBadge's small size so the badge row lines up.
@@ -66,6 +68,7 @@ export function ProductCard({
   adminHidden = false,
   preview = false,
   priority = false,
+  unlistedLabel = null,
 }: ProductCardProps) {
   const router = useRouter();
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -168,6 +171,11 @@ export function ProductCard({
               <span className="text-muted-foreground">No image</span>
             </div>
           )}
+          {unlistedLabel && !adminHidden && (
+            <div className="absolute inset-x-0 bottom-0 bg-foreground/80 px-2 py-1 text-center text-xs font-semibold text-background">
+              {unlistedLabel === 'Draft' ? 'Draft · only you can see it' : 'Hidden · only you can see it'}
+            </div>
+          )}
           {adminHidden && (
             <div className="absolute inset-x-0 bottom-0 bg-red-600/90 px-2 py-1 text-center text-xs font-semibold text-white">
               Hidden by admin
@@ -187,7 +195,9 @@ export function ProductCard({
           )}
 
           {/* Price overlay bubble */}
-          <div className="absolute bottom-2 right-2 bg-background/40 backdrop-blur-sm rounded-full px-3 py-1 shadow-md border border-border/50">
+          <div
+            className={`absolute ${unlistedLabel || adminHidden ? 'bottom-8' : 'bottom-2'} right-2 bg-background/40 backdrop-blur-sm rounded-full px-3 py-1 shadow-md border border-border/50`}
+          >
             <span className={`text-xs font-bold ${isFree ? 'text-green-600' : 'text-foreground'}`}>
               {isFree ? 'Free' : formatAmountForDisplay(product.price, product.currency)}
             </span>
