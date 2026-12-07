@@ -57,6 +57,9 @@ interface ProductCardProps {
   priority?: boolean;
 }
 
+// Matches FoundingDesignerBadge's small size so the badge row lines up.
+const SMALL_BADGE = 'whitespace-nowrap px-1.5 py-0.5 text-[10px] [&_svg]:h-2.5 [&_svg]:w-2.5';
+
 export function ProductCard({
   product,
   hideFavorite = false,
@@ -237,17 +240,25 @@ export function ProductCard({
               ) : (
                 <>by {product.profiles.full_name || 'Unknown'}</>
               )}
-              {product.profiles.founding_designer && (
-                <FoundingDesignerBadge className="ml-1.5" />
-              )}
             </p>
           )}
-          {product.sample_verified ? (
-            <VerifiedSampleBadge className="mt-2 w-fit" />
-          ) : (
-            product.sewn_sample && (
-              <SewnSampleBadge className="mt-2 w-fit" craft={product.craft} />
-            )
+          {/* Badges: one left-aligned row (wraps if needed), all the same size */}
+          {(product.profiles?.founding_designer ||
+            product.sample_verified ||
+            product.sewn_sample) && (
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              {product.profiles?.founding_designer && <FoundingDesignerBadge />}
+              {product.sample_verified ? (
+                <VerifiedSampleBadge className={SMALL_BADGE} />
+              ) : (
+                product.sewn_sample && (
+                  <SewnSampleBadge
+                    className={`${SMALL_BADGE} ring-0 border border-emerald-300 dark:border-emerald-700`}
+                    craft={product.craft}
+                  />
+                )
+              )}
+            </div>
           )}
         </CardHeader>
       </Link>
