@@ -27,6 +27,8 @@ type Body = {
   fulfillment?: unknown;
   /** Spend pattern points on the fabric (signed-in shoppers only). */
   usePoints?: unknown;
+  /** "Buy now" from a product page: on cancel, go back to that page, not the cart. */
+  buyNow?: unknown;
 };
 
 /**
@@ -245,7 +247,10 @@ export async function POST(request: NextRequest) {
       customer_email: user?.email || undefined,
       expires_at: Math.floor(Date.now() / 1000) + FABRIC_ORDER_SETTINGS.holdMinutes * 60,
       success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/cart${fabricOrder ? `?canceled=${fabricOrder.id}` : ''}`,
+      cancel_url:
+        body.buyNow === true && patternLines.length === 1 && !fabricOrder
+          ? `${origin}/marketplace/product/${patternLines[0].product.id}`
+          : `${origin}/cart${fabricOrder ? `?canceled=${fabricOrder.id}` : ''}`,
       metadata: {
         type: 'cart',
         transfer_group: transferGroup,
