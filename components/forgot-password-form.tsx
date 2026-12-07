@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { useTurnstile } from '@/components/turnstile';
+import { friendlyAuthError, useTurnstile } from '@/components/turnstile';
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,18 +43,15 @@ export function ForgotPasswordForm({
       // The reset link lands on /auth/confirm, which signs the user in and then
       // sends them to the update-password page. /auth/confirm must be in the
       // Supabase Redirect URLs allow-list (Auth > URL Configuration).
-      if (!captcha.ready) {
-        setError("Just a moment while we check you're not a bot, then try again.");
-        return;
-      }
+      const captchaToken = await captcha.getToken();
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/confirm?next=/auth/update-password`,
-        captchaToken: captcha.token,
+        captchaToken,
       });
       if (error) throw error;
       setSuccess(true);
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
+      setError(error instanceof Error ? friendlyAuthError(error.message) : "An error occurred");
     } finally {
       captcha.reset(); // tokens are single-use
       setIsLoading(false);

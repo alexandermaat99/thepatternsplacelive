@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useTurnstile } from '@/components/turnstile';
+import { friendlyAuthError, useTurnstile } from '@/components/turnstile';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import {
@@ -63,15 +63,11 @@ export function AuthModal({
     setError(null);
 
     try {
-      if (!captcha.ready) {
-        setError("Just a moment while we check you're not a bot, then try again.");
-        setIsLoading(false);
-        return;
-      }
+      const captchaToken = await captcha.getToken();
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
-        options: { captchaToken: captcha.token },
+        options: { captchaToken },
       });
 
       if (signInError) {
@@ -121,7 +117,7 @@ export function AuthModal({
       setError(
         isInvalidCredentials
           ? 'Invalid email or password. Please try again or use "Forgot password?" below.'
-          : message
+          : friendlyAuthError(message)
       );
       setIsLoading(false);
     }
@@ -140,16 +136,12 @@ export function AuthModal({
     }
 
     try {
-      if (!captcha.ready) {
-        setError("Just a moment while we check you're not a bot, then try again.");
-        setIsLoading(false);
-        return;
-      }
+      const captchaToken = await captcha.getToken();
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
-          captchaToken: captcha.token,
+          captchaToken,
           // After confirming, land signed in where they started (same-site only)
           emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(
             safeRedirectPath(redirectUrl ?? window.location.pathname, '/dashboard')
@@ -197,7 +189,7 @@ export function AuthModal({
             "There's already an account with this email address. Try signing in instead or reset your password."
           );
         } else {
-          setError(error.message || 'An error occurred');
+          setError(friendlyAuthError(error.message || 'An error occurred'));
         }
       } else {
         setError('An error occurred');
@@ -214,20 +206,16 @@ export function AuthModal({
     setError(null);
 
     try {
-      if (!captcha.ready) {
-        setError("Just a moment while we check you're not a bot, then try again.");
-        setIsLoading(false);
-        return;
-      }
+      const captchaToken = await captcha.getToken();
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/confirm?next=/auth/update-password`,
-        captchaToken: captcha.token,
+        captchaToken,
       });
       if (error) throw error;
       setView('check-email');
     } catch (error: unknown) {
       captcha.reset(); // tokens are single-use
-      setError(error instanceof Error ? error.message : 'An error occurred');
+      setError(error instanceof Error ? friendlyAuthError(error.message) : 'An error occurred');
     } finally {
       setIsLoading(false);
     }

@@ -1,7 +1,7 @@
 'use client';
 
 import { safeRedirectPath } from '@/lib/safe-redirect';
-import { useTurnstile } from '@/components/turnstile';
+import { friendlyAuthError, useTurnstile } from '@/components/turnstile';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -117,16 +117,12 @@ export function SignUpForm({ className, ...props }: React.ComponentPropsWithoutR
     }
 
     try {
-      if (!captcha.ready) {
-        setError("Just a moment while we check you're not a bot, then try again.");
-        setIsLoading(false);
-        return;
-      }
+      const captchaToken = await captcha.getToken();
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
-          captchaToken: captcha.token,
+          captchaToken,
           // After confirming, land signed in where they started (same-site only)
           emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(
             safeRedirectPath(redirectUrl, '/dashboard')
@@ -179,7 +175,7 @@ export function SignUpForm({ className, ...props }: React.ComponentPropsWithoutR
             "There's already an account with this email address. Try logging in instead or reset your password."
           );
         } else {
-          setError(error.message || 'An error occurred');
+          setError(friendlyAuthError(error.message || 'An error occurred'));
         }
       } else {
         setError('An error occurred');
