@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { FoundingDesignerBadge } from '@/components/marketplace/founding-designer-badge';
 
 const MAX_DESIGNERS = 8;
@@ -9,7 +9,7 @@ const MAX_DESIGNERS = 8;
  * listing. Renders nothing until there is at least one.
  */
 export async function FoundingDesignersSpotlight() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const { data: designers, error } = await supabase
     .from('profiles')

@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { ProductCard } from '@/components/marketplace/product-card';
-import { getProductModeration } from '@/lib/product-moderation';
 
 /** Newest patterns. Hidden listings are excluded by RLS. Hidden if none. */
 export async function HomeNewPatterns() {
-  const supabase = await createClient();
+  // Public data only, so the homepage can be cached (see app/page.tsx).
+  const supabase = createPublicClient();
   const { data: products } = await supabase
     .from('products')
     .select(
@@ -16,8 +16,6 @@ export async function HomeNewPatterns() {
     .order('created_at', { ascending: false })
     .limit(8);
   if (!products?.length) return null;
-  // Admin-only "Hidden by admin" markers (returns nothing for everyone else)
-  const moderation = await getProductModeration(products.map(p => p.id));
 
   return (
     <section aria-labelledby="home-patterns" className="border-b">
@@ -34,8 +32,8 @@ export async function HomeNewPatterns() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {products.map(product => (
-            <ProductCard key={product.id} product={product as never} adminHidden={moderation.has(product.id)} />
+          {products.map((product, index) => (
+            <ProductCard key={product.id} product={product as never} priority={index < 2} />
           ))}
         </div>
         {products.length < 4 && (

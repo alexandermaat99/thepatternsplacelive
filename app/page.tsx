@@ -12,6 +12,10 @@ import { WhyDifferent } from '@/components/home/why-different';
 
 // The homepage title is the most important one on the site. Lead with what
 // people search for, then the brand.
+// Pre-built and refreshed at most once a minute, so visitors get it instantly
+// (no server wake-up on the first visit). Sections use public data only.
+export const revalidate = 60;
+
 const HOME_TITLE = `Indie Sewing & Knitting Patterns | ${COMPANY_INFO.name}`;
 
 export const metadata: Metadata = {

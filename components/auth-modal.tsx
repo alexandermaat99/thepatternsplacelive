@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { friendlyAuthError, useTurnstile } from '@/components/turnstile';
+import { useTurnstile } from '@/components/turnstile';
+import { friendlyAuthError } from '@/lib/auth-errors';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import {
@@ -116,7 +117,7 @@ export function AuthModal({
       }
       setError(
         isInvalidCredentials
-          ? 'Invalid email or password. Please try again or use "Forgot password?" below.'
+          ? friendlyAuthError('invalid login credentials')
           : friendlyAuthError(message)
       );
       setIsLoading(false);
@@ -272,6 +273,7 @@ export function AuthModal({
           className="h-11"
         />
       </div>
+      {captcha.widget}
       {error && (
         <p className="text-sm text-red-500 bg-red-50 dark:bg-red-950/30 p-3 rounded-md">{error}</p>
       )}
@@ -332,6 +334,7 @@ export function AuthModal({
           className="h-11"
         />
       </div>
+      {captcha.widget}
       {error && (
         <p className="text-sm text-red-500 bg-red-50 dark:bg-red-950/30 p-3 rounded-md">{error}</p>
       )}
@@ -374,6 +377,7 @@ export function AuthModal({
           className="h-11"
         />
       </div>
+      {captcha.widget}
       {error && (
         <p className="text-sm text-red-500 bg-red-50 dark:bg-red-950/30 p-3 rounded-md">{error}</p>
       )}
@@ -510,14 +514,6 @@ export function AuthModal({
           {view === 'forgot-password' && renderForgotPasswordForm()}
           {view === 'check-email' && renderCheckEmail()}
           {view === 'signup-success' && renderSignUpSuccess()}
-          {/* Bot check (shared by the login, sign-up and reset views; usually invisible) */}
-          <div
-            className={
-              view === 'login' || view === 'signup' || view === 'forgot-password' ? 'px-6 pb-4' : 'hidden'
-            }
-          >
-            {captcha.widget}
-          </div>
         </div>
       </DialogContent>
     </Dialog>
