@@ -42,6 +42,7 @@ interface Product {
   }>;
   is_free?: boolean;
   sewn_sample?: boolean | null;
+  craft?: string | null;
   sample_verified?: boolean | null;
 }
 
@@ -240,7 +241,7 @@ export function ProductCard({
           {product.sample_verified ? (
             <VerifiedSampleBadge className="mt-2" />
           ) : (
-            product.sewn_sample && <SewnSampleBadge className="mt-2" />
+            product.sewn_sample && <SewnSampleBadge className="mt-2" craft={product.craft} />
           )}
         </CardHeader>
       </Link>
