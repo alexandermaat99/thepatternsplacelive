@@ -19,6 +19,7 @@ import { getFabricShippingSettings } from '@/lib/fabric-settings-server';
 import { createAndReserveFabricOrder, prepareFabricLines, type FabricLine } from '@/lib/cart-checkout-server';
 import { rateLimit, getClientIdentifier, RATE_LIMITS } from '@/lib/security/rate-limit';
 import { reportCheckoutFailure } from '@/lib/checkout-failure';
+import { browserKind, deviceKind } from '@/lib/browser-kind';
 import { applyDiscountCode, type AppliedDiscount } from '@/lib/discount-codes';
 
 type Body = {
@@ -312,6 +313,9 @@ async function handleCartCheckout(request: NextRequest, fail: (stage: string, er
           discount_code: patternLines.find(l => l.discount)!.discount!.code,
         }),
         ...(user?.id && { buyerId: user.id }),
+        // Where the shopper is paying from, to spot drop-off in in-app browsers.
+        browser: browserKind(request.headers.get('user-agent')),
+        device: deviceKind(request.headers.get('user-agent')),
         ...(user?.email && { buyerEmail: user.email }),
       },
       payment_intent_data: {
