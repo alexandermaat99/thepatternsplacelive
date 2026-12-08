@@ -232,7 +232,8 @@ export function UserProfile({
   }
 
   return (
-    <div className="space-y-6">
+    // Computers: profile on the left, live shop preview on the right.
+    <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
       {/* User Info */}
       <Card>
         <CardHeader>
@@ -296,7 +297,7 @@ export function UserProfile({
               </div>
               <div>
                 <span className="text-sm font-medium">Email:</span>
-                <p className="text-sm text-muted-foreground">{user?.email}</p>
+                <p className="text-sm text-muted-foreground break-all">{user?.email}</p>
               </div>
               <div>
                 <span className="text-sm font-medium">Pattern Points:</span>
@@ -325,7 +326,9 @@ export function UserProfile({
       </Card>
 
       {user && (currentProfile ?? profile) && (
-        <ShopPreview profile={{ ...(currentProfile ?? profile)!, id: user.id }} />
+        <div className="lg:sticky lg:top-20">
+          <ShopPreview profile={{ ...(currentProfile ?? profile)!, id: user.id }} />
+        </div>
       )}
     </div>
   );
