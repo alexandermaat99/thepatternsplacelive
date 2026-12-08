@@ -240,18 +240,23 @@ export function MarketplaceFilters({
 
   return (
     <div className="space-y-4 lg:space-y-0">
-      {/* Mobile filter button */}
-      <div className="lg:hidden">
-        <Button
-          variant="outline"
-          onClick={() => setIsOpen(!isOpen)}
-          className="w-full justify-between"
-        >
-          <span className="flex items-center gap-2">
+      {/* Mobile: search always visible, filters behind their own button */}
+      <div className="space-y-2 lg:hidden">
+        <div className="flex gap-2">
+          <div className="min-w-0 flex-1">
+            <MarketplaceSearch />
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setIsOpen(!isOpen)}
+            className="h-10 flex-shrink-0 gap-1.5 px-3"
+            aria-expanded={isOpen}
+            aria-label="Filters"
+          >
             <Filter className="h-4 w-4" />
             Filters
             {(hasActiveFilters || hasPendingChanges) && (
-              <Badge variant={hasPendingChanges ? 'default' : 'secondary'} className="ml-2">
+              <Badge variant={hasPendingChanges ? 'default' : 'secondary'} className="ml-0.5 px-1.5">
                 {appliedCategories.length +
                   appliedDifficulties.length +
                   (appliedPriceMin !== minPrice || appliedPriceMax !== maxPrice ? 1 : 0) +
@@ -259,21 +264,26 @@ export function MarketplaceFilters({
                 {hasPendingChanges && '+'}
               </Badge>
             )}
-          </span>
-          <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-        </Button>
+            <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+          </Button>
+        </div>
+        {hasFilters && productsCount > 0 && (
+          <p className="text-sm text-muted-foreground">
+            {productsCount} {productsCount === 1 ? 'pattern' : 'patterns'} found
+          </p>
+        )}
       </div>
 
       {/* Filter panel */}
       <div
-        className={`space-y-6 border rounded-lg bg-card overflow-hidden transition-all duration-300 ease-in-out lg:transition-none ${
+        className={`border rounded-lg bg-card overflow-hidden transition-all duration-300 ease-in-out lg:transition-none ${
           isOpen
             ? 'max-h-[5000px] opacity-100 mt-4 p-6 border'
             : 'max-h-0 opacity-0 mt-0 p-0 border-0'
         } lg:max-h-none lg:opacity-100 lg:mt-0 lg:p-6 lg:border lg:block`}
       >
-        {/* Search Bar */}
-        <div className="space-y-2">
+        {/* Search Bar (desktop; on mobile it sits above the Filters button) */}
+        <div className="hidden space-y-2 lg:mb-6 lg:block">
           <Label className="text-base font-semibold">Search</Label>
           <MarketplaceSearch />
           <p className="text-sm text-muted-foreground">search by pattern, creator, or category</p>
@@ -285,7 +295,7 @@ export function MarketplaceFilters({
           )}
         </div>
 
-        <div className="border-t pt-6 space-y-6">
+        <div className="space-y-6 lg:border-t lg:pt-6">
           {/* Sort */}
           <div>
             <Label className="text-base font-semibold mb-3 block">Sort by</Label>
