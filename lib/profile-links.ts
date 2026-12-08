@@ -15,6 +15,7 @@ export type LinkKind =
   | 'facebook'
   | 'etsy'
   | 'ravelry'
+  | 'thepatternsplace'
   | 'website';
 
 /**
@@ -66,6 +67,7 @@ export function linkKind(url: string): LinkKind {
   } catch {
     return 'website';
   }
+  if (host === 'thepatternsplace.com') return 'thepatternsplace';
   if (host === 'instagram.com' || host === 'instagr.am') return 'instagram';
   if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) return 'tiktok';
   if (host === 'youtube.com' || host === 'youtu.be' || host.endsWith('.youtube.com')) return 'youtube';
@@ -93,6 +95,13 @@ export function linkLabel(url: string): string {
   if (kind === 'youtube' && first) return first.startsWith('@') ? first : 'YouTube';
   if (kind === 'etsy') return first === 'shop' ? `Etsy: ${u.pathname.split('/')[2] ?? 'shop'}` : 'Etsy';
   if (kind === 'ravelry') return 'Ravelry';
+  if (kind === 'thepatternsplace') {
+    const parts = u.pathname.split('/').filter(Boolean);
+    if (parts[0] === 'marketplace' && parts[1] === 'seller' && parts[2]) return `@${parts[2]}`;
+    if (parts[0] === 'marketplace' && parts[1] === 'product') return 'My pattern';
+    if (parts[0] === 'fabric') return 'Fabric';
+    return "The Pattern's Place";
+  }
   if (kind === 'facebook') return first ? `Facebook: ${first}` : 'Facebook';
   return host + (u.pathname !== '/' && u.pathname.length < 24 ? u.pathname : '');
 }
@@ -111,4 +120,9 @@ export function splitLinks(text: string): { text: string; url?: string }[] {
   }
   if (last < text.length) parts.push({ text: text.slice(last) });
   return parts;
+}
+
+/** Links to our own site open in the same tab and aren't marked nofollow. */
+export function isOwnSite(url: string): boolean {
+  return linkKind(url) === 'thepatternsplace';
 }
