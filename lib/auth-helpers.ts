@@ -8,6 +8,7 @@ export interface UserProfile {
   username: string | null;
   pattern_points: number | null;
   bio: string | null;
+  links?: { url: string }[] | null;
   completed_sales_count?: number | null;
   founding_designer?: boolean | null;
   platform_fee_waived_until?: string | null;

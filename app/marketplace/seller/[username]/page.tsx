@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
+import { BioText } from '@/components/bio-text';
+import { ProfileLinks } from '@/components/profile-links';
 import { ProductCard } from '@/components/marketplace/product-card';
 import { getProductModeration } from '@/lib/product-moderation';
 import { notFound } from 'next/navigation';
@@ -112,6 +114,10 @@ export default async function SellerPage({ params }: SellerPageProps) {
     notFound();
   }
 
+  // Separate query so the page still works before sql/add-profile-links.sql.
+  const { data: linkRow } = await supabase.from('profiles').select('links').eq('id', profile.id).maybeSingle();
+  const profileLinks = (linkRow as { links?: unknown } | null)?.links ?? [];
+
   // Fetch products by this seller
   const { data: products, error: productsError } = await supabase
     .from('products')
@@ -185,11 +191,13 @@ export default async function SellerPage({ params }: SellerPageProps) {
               {/* Bio */}
               {profile.bio ? (
                 <div className="mt-4">
-                  <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                    {profile.bio}
-                  </p>
+                  <BioText
+                    text={profile.bio}
+                    className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap break-words"
+                  />
                 </div>
               ) : null}
+              <ProfileLinks links={profileLinks} className="mt-4" />
               {ownerMissing.length > 0 && (
                 <p className="mt-4 rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground">
                   Only you can see this: add {ownerMissing.join(' and ')} so shoppers can get to know

@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import type { UserProfile as UserProfileType, StripeAccountStatus } from '@/lib/auth-helpers';
 import { UsernameEditor } from '@/components/username-editor';
 import { BioEditor } from '@/components/bio-editor';
+import { ProfileLinksEditor } from '@/components/profile-links-editor';
 import { FoundingDesignerBadge } from '@/components/marketplace/founding-designer-badge';
 import { useToast } from '@/contexts/toast-context';
 
@@ -275,6 +276,14 @@ export function UserProfile({
             <BioEditor
               currentBio={currentProfile?.bio || profile?.bio || null}
               onUpdate={handleBioUpdate}
+            />
+
+            <ProfileLinksEditor
+              currentLinks={currentProfile?.links ?? profile?.links ?? []}
+              onSaved={async () => {
+                const updated = await refreshProfile();
+                if (updated) setCurrentProfile(updated);
+              }}
             />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
