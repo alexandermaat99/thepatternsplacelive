@@ -13,6 +13,7 @@ import type { UserProfile as UserProfileType, StripeAccountStatus } from '@/lib/
 import { UsernameEditor } from '@/components/username-editor';
 import { BioEditor } from '@/components/bio-editor';
 import { ProfileLinksEditor } from '@/components/profile-links-editor';
+import { ShopPreview } from '@/components/shop-preview';
 import { FoundingDesignerBadge } from '@/components/marketplace/founding-designer-badge';
 import { useToast } from '@/contexts/toast-context';
 
@@ -322,6 +323,10 @@ export function UserProfile({
           </div>
         </CardContent>
       </Card>
+
+      {user && (currentProfile ?? profile) && (
+        <ShopPreview profile={{ ...(currentProfile ?? profile)!, id: user.id }} />
+      )}
     </div>
   );
 }
