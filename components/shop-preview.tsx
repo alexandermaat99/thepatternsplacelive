@@ -52,7 +52,7 @@ export function ShopPreview({ profile }: { profile: PreviewProfile }) {
               Open <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </CardTitle>
-          <p className="text-sm text-muted-foreground">This is what shoppers see. It updates when you save changes above.</p>
+          <p className="text-sm text-muted-foreground">This is what shoppers see. It updates when you save changes.</p>
         </CardHeader>
         <CardContent>
           <div className="rounded-xl border bg-muted/30 p-6" aria-label="Shop page preview">
