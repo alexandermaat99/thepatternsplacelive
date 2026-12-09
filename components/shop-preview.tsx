@@ -70,7 +70,7 @@ export function ShopPreview({ profile }: { profile: PreviewProfile }) {
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-2xl font-bold">{profile.username ? `@${profile.username}` : name}</p>
+                <p className="break-words text-xl font-bold leading-tight [overflow-wrap:anywhere]">{profile.username ? `@${profile.username}` : name}</p>
                 {profile.founding_designer && <FoundingDesignerBadge size="md" className="mt-1" />}
                 {profile.full_name && profile.username && (
                   <p className="text-muted-foreground">{profile.full_name}</p>
