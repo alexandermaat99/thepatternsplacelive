@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Check, ExternalLink, Loader2, Pencil, Plus, Share2, X } from 'lucide-react';
+import { Check, ExternalLink, Eye, Loader2, Pencil, Plus, Share2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -141,12 +141,22 @@ export function ShopCard({
             </div>
           )}
         </div>
-        {!editing && (
-          <p className="-mt-3 text-sm text-muted-foreground">This is what shoppers see.</p>
-        )}
-
         {/* The shop header, as shoppers see it (or editable) */}
-        <div className="rounded-xl border bg-muted/30 p-5 sm:p-6">
+        <div className="relative mt-2 rounded-xl border bg-muted/30 p-5 pt-7 sm:p-6 sm:pt-8">
+          {/* Stitched "woven label" tag, same style as the homepage tags */}
+          <div className="absolute -top-3.5 left-4 -rotate-2 rounded-md bg-rose-400 p-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-md">
+            <span className="flex items-center gap-1.5 rounded-sm border border-dashed border-white/70 px-2 py-0.5">
+              {editing ? (
+                <>
+                  <Pencil className="h-3 w-3" aria-hidden="true" /> Editing
+                </>
+              ) : (
+                <>
+                  <Eye className="h-3 w-3" aria-hidden="true" /> What shoppers see
+                </>
+              )}
+            </span>
+          </div>
           {editing ? (
             <div className="space-y-5">
               <AvatarUpload
