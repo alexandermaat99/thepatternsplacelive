@@ -208,6 +208,12 @@ export default async function DashboardPage() {
                     : `Your next ${freeSalesLeft} sale${freeSalesLeft !== 1 ? 's have' : ' has'} platform fees waived.`}{' '}
                   Only payment processing ({processingFeeText}) applies.
                 </p>
+                {activeWaiverUntil && (
+                  <p className="text-sm text-green-800 dark:text-green-200 mt-2">
+                    Thank you for being one of our first designers. You&apos;re helping build a home for
+                    human-made patterns, and we&apos;re so glad you&apos;re here. 💛
+                  </p>
+                )}
                 {activeWaiverUntil && !canSell && (
                   <p className="text-sm text-green-800 dark:text-green-200 mt-2">
                     <Link href="/dashboard/stripe-setup" className="font-medium underline underline-offset-4">
