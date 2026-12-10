@@ -209,7 +209,7 @@ export default async function DashboardPage() {
                     : `Your next ${freeSalesLeft} sale${freeSalesLeft !== 1 ? 's have' : ' has'} platform fees waived.`}{' '}
                   <BadgeInfo
                     title="Payment processing"
-                    info={`This covers Stripe's card processing: ${processingFeeText} per sale. On a $10 pattern, you keep $${(10 - (10 * COMPANY_INFO.fees.paymentProcessingPercent + COMPANY_INFO.fees.paymentProcessingFlatCents / 100)).toFixed(2)}.`}
+                    info={`Stripe's card processing fee is ${processingFeeText} per sale. On a $10 pattern, you keep $${(10 - (10 * COMPANY_INFO.fees.paymentProcessingPercent + COMPANY_INFO.fees.paymentProcessingFlatCents / 100)).toFixed(2)}.`}
                   >
                     <span className="text-xs text-green-700/80 underline decoration-dotted underline-offset-2 dark:text-green-300/80">
                       (payment processing fees still apply)

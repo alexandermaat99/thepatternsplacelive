@@ -531,7 +531,7 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
           {/* More Details Section */}
           {product.details && (
             <div className="border-t pt-4">
-              <h3 className="font-semibold mb-3">More Details</h3>
+              <h3 className="font-semibold mb-3">Pattern details</h3>
               <div className="relative">
                 <div
                   className={`text-muted-foreground whitespace-pre-wrap overflow-hidden transition-[max-height] duration-500 ease-in-out ${
