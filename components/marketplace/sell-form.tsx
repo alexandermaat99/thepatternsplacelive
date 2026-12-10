@@ -500,7 +500,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="text-2xl">List Your Product</CardTitle>
-              <Badge className="bg-rose-300 text-white border-0 hover:bg-rose-400">
+              <Badge className="bg-brand text-white border-0 hover:bg-brand-hover">
                 <Award className="h-3 w-3 mr-1" />
                 Earn {PATTERN_POINTS.LIST_PRODUCT} Pattern Points
               </Badge>

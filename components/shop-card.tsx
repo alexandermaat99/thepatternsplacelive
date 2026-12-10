@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Pill } from '@/components/ui/pill';
 import Link from 'next/link';
 import { Check, ExternalLink, Eye, Loader2, Pencil, Plus, Share2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -143,20 +144,17 @@ export function ShopCard({
         </div>
         {/* The shop header, as shoppers see it (or editable) */}
         <div className="relative mt-2 rounded-xl border bg-muted/30 p-5 pt-7 sm:p-6 sm:pt-8">
-          {/* Stitched "woven label" tag, same style as the homepage tags */}
-          <div className="absolute -top-3.5 left-4 -rotate-2 rounded-md bg-rose-400 p-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-md">
-            <span className="flex items-center gap-1.5 rounded-sm border border-dashed border-white/70 px-2 py-0.5">
-              {editing ? (
-                <>
-                  <Pencil className="h-3 w-3" aria-hidden="true" /> Editing
-                </>
-              ) : (
-                <>
-                  <Eye className="h-3 w-3" aria-hidden="true" /> What shoppers see
-                </>
-              )}
-            </span>
-          </div>
+          <Pill className="absolute -top-3 left-4">
+            {editing ? (
+              <>
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Editing
+              </>
+            ) : (
+              <>
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" /> What shoppers see
+              </>
+            )}
+          </Pill>
           {editing ? (
             <div className="space-y-5">
               <AvatarUpload

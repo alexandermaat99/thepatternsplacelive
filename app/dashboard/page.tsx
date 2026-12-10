@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BadgeInfo } from '@/components/marketplace/badge-info';
 import { Button } from '@/components/ui/button';
 import { StripeConnectButton } from '@/components/marketplace/stripe-connect-button';
 import { PayoutsCard } from '@/components/marketplace/payouts-card';
@@ -204,14 +205,21 @@ export default async function DashboardPage() {
                 </h3>
                 <p className="text-sm text-green-800 dark:text-green-200">
                   {activeWaiverUntil
-                    ? `You pay no platform fees on sales until ${activeWaiverUntil.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.`
+                    ? `You pay no platform fees on sales until ${activeWaiverUntil.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}.`
                     : `Your next ${freeSalesLeft} sale${freeSalesLeft !== 1 ? 's have' : ' has'} platform fees waived.`}{' '}
-                  Only payment processing ({processingFeeText}) applies.
+                  <BadgeInfo
+                    title="Payment processing"
+                    info={`This covers Stripe's card processing: ${processingFeeText} per sale. On a $10 pattern, you keep $${(10 - (10 * COMPANY_INFO.fees.paymentProcessingPercent + COMPANY_INFO.fees.paymentProcessingFlatCents / 100)).toFixed(2)}.`}
+                  >
+                    <span className="text-xs text-green-700/80 underline decoration-dotted underline-offset-2 dark:text-green-300/80">
+                      (payment processing fees still apply)
+                    </span>
+                  </BadgeInfo>
                 </p>
                 {activeWaiverUntil && (
-                  <p className="text-sm text-green-800 dark:text-green-200 mt-2">
+                  <p className="mt-3 text-sm italic text-green-700/80 dark:text-green-300/80">
                     Thank you for being one of our first designers. You&apos;re helping build a home for
-                    human-made patterns, and we&apos;re so glad you&apos;re here. 💛
+                    human-made patterns, and we&apos;re so glad you&apos;re here. 🫶🏽
                   </p>
                 )}
                 {activeWaiverUntil && !canSell && (

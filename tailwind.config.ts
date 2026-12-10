@@ -11,6 +11,14 @@ export default {
   theme: {
     extend: {
       colors: {
+        // The one brand pink. See docs/STYLE_GUIDE.md before adding any other pink.
+        brand: {
+          DEFAULT: "#FC9CAA", // fills: tags, badges, bubbles, banners (white text on top)
+          hover: "#FA8396", // hover/pressed state of a brand fill
+          ink: "#F43F5E", // pink text, links and icons on white
+          soft: "#FFF1F2", // pale pink background tint
+          line: "#FECDD3", // pink borders
+        },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {

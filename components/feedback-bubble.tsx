@@ -118,7 +118,7 @@ export function FeedbackBubble() {
       {/* Floating Button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-rose-400/70 hover:bg-rose-500 text-white px-3 py-3 sm:px-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 group max-w-[min(400px,calc(100vw-3rem))]"
+        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-brand hover:bg-brand-hover text-white px-3 py-3 sm:px-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 group max-w-[min(400px,calc(100vw-3rem))]"
         aria-label="Submit feedback"
       >
         <MessageCircle className="h-5 w-5 flex-shrink-0" />
