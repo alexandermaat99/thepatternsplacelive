@@ -53,7 +53,7 @@ export function ProfileNudge({
   };
 
   return (
-    <div className="mb-6 flex items-start gap-3 rounded-lg bg-rose-400/70 px-4 py-3 text-sm text-white shadow-sm">
+    <div className="mb-6 flex items-start gap-3 rounded-lg bg-brand px-4 py-3 text-sm text-white shadow-sm">
       <UserCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
       <p className="flex-1 text-white/90">
         <span className="font-semibold text-white">Add {missing}.</span> {why}{' '}

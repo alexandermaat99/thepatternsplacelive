@@ -165,7 +165,7 @@ export function UserProfile({
             <div>
               <span className="text-sm font-medium">Pattern Points:</span>
               <div className="flex items-center gap-2 mt-1">
-                <Badge className="text-sm font-semibold bg-rose-300 text-white">
+                <Badge className="text-sm font-semibold bg-brand text-white">
                   <Award className="h-3 w-3 mr-1" />
                   {currentProfile?.pattern_points ?? profile?.pattern_points ?? 0} pts
                 </Badge>

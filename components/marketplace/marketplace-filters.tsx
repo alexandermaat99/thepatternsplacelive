@@ -401,8 +401,8 @@ export function MarketplaceFilters({
                         onClick={() => handleCategoryToggle(category.slug)}
                         className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                           isSelected
-                            ? 'bg-[#E8A598] text-white border-2 border-[#E8A598] shadow-md hover:bg-[#d99184] hover:shadow-lg hover:scale-105'
-                            : 'bg-background border-2 border-muted-foreground/30 text-foreground hover:border-[#E8A598] hover:text-[#E8A598] hover:bg-[#E8A598]/10 hover:scale-105 hover:shadow-sm'
+                            ? 'bg-brand text-white border-2 border-brand hover:bg-brand-hover'
+                            : 'bg-background border-2 border-muted-foreground/30 text-foreground hover:border-brand hover:text-brand-ink hover:bg-brand-soft'
                         }`}
                       >
                         {category.name}

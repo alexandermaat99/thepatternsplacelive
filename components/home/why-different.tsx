@@ -61,13 +61,11 @@ export function WhyDifferent() {
             ))}
           </div>
         </div>
-        {/* Woven-label tag floating above the corner (strongest parallax) */}
-        <div className="pointer-events-none absolute -right-3 -top-4 [transform:translateZ(70px)_rotate(6deg)]">
-          <div className="rounded-md bg-rose-400 px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white shadow-lg">
-            <span className="block rounded-sm border border-dashed border-white/70 px-2 py-0.5">
-              Indie &amp; human-made
-            </span>
-          </div>
+        {/* Tag floating above the corner (strongest parallax) */}
+        <div className="pointer-events-none absolute -right-3 -top-4 [transform:translateZ(70px)]">
+          <span className="inline-flex rounded-full bg-brand px-3 py-1 text-xs font-medium text-white shadow-md">
+            Indie &amp; human-made
+          </span>
         </div>
       </TiltCard>
     </div>

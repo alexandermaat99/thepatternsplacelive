@@ -73,13 +73,13 @@ export function ProfileDropdown() {
             </Avatar>
             {/* Mobile: points as a small banner across the bottom of the photo */}
             {profile?.pattern_points != null && (
-              <span className="sm:hidden pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-rose-300 px-1.5 text-[10px] font-semibold leading-4 text-white tabular-nums whitespace-nowrap ring-2 ring-background">
+              <span className="sm:hidden pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-brand px-1.5 text-[10px] font-semibold leading-4 text-white tabular-nums whitespace-nowrap ring-2 ring-background">
                 {profile.pattern_points} pts
               </span>
             )}
           </span>
           {profile?.pattern_points != null && (
-            <Badge className="hidden sm:inline-flex text-xs font-semibold shrink-0 bg-rose-300 text-white border-0 tabular-nums whitespace-nowrap">
+            <Badge className="hidden sm:inline-flex text-xs font-semibold shrink-0 bg-brand text-white border-0 tabular-nums whitespace-nowrap">
               {profile.pattern_points} pts
             </Badge>
           )}

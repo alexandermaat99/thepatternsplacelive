@@ -81,7 +81,7 @@ export function PlatformBanner() {
             variant="ghost"
             size="sm"
             onClick={handleDismiss}
-            className="flex-shrink-0 h-8 w-8 p-0 hover:bg-[#E8A598]/10 absolute right-0"
+            className="flex-shrink-0 h-8 w-8 p-0 hover:bg-brand-soft absolute right-0"
             aria-label="Dismiss banner"
           >
             <X className="h-4 w-4" />
