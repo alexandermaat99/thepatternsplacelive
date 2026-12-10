@@ -5,7 +5,8 @@ import { createClient } from '@/lib/supabase/client';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
+import { suggestCategories } from '@/lib/category-suggestions';
 import type { Category } from '@/lib/types/categories';
 
 interface CategoryInputProps {
@@ -13,6 +14,8 @@ interface CategoryInputProps {
   onChange: (value: string) => void;
   className?: string;
   placeholder?: string;
+  /** Listing text to suggest categories from (keyword matching, no AI). */
+  suggestFrom?: { title?: string; description?: string; details?: string; craft?: string | null };
 }
 
 /**
@@ -104,6 +107,7 @@ export function CategoryInput({
   onChange,
   className = '',
   placeholder = 'Enter categories separated by commas (e.g., Crochet, Knitting, Accessories)',
+  suggestFrom,
 }: CategoryInputProps) {
   const [inputValue, setInputValue] = useState(value);
   const [suggestions, setSuggestions] = useState<Category[]>([]);
@@ -170,10 +174,19 @@ export function CategoryInput({
     const categoryNameLower = category.name.toLowerCase();
     if (!categories.includes(categoryNameLower)) {
       categories.push(categoryNameLower);
-      onChange(categories.join(', '));
-      setInputValue('');
+      addAll(categories);
     }
   };
+
+  const addAll = (categories: string[]) => {
+    const next = categories.join(', ');
+    onChange(next);
+    // The text box holds the whole comma-separated list; keep it in sync so
+    // typing afterwards adds to the list instead of replacing it.
+    setInputValue(next ? `${next}, ` : '');
+  };
+
+  const autoSuggestions = suggestFrom ? suggestCategories(suggestFrom, parsedCategories) : [];
 
   return (
     <div className={`space-y-3 ${className}`}>
@@ -218,6 +231,25 @@ export function CategoryInput({
           disabled={isLoading}
         />
       </div>
+
+      {/* Suggested from the listing's own words */}
+      {autoSuggestions.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-muted-foreground">Suggested:</span>
+          {autoSuggestions.map(cat => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => addAll([...parsedCategories, cat])}
+              className="inline-flex items-center gap-1 rounded-full border border-brand-line bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand-ink transition-colors hover:bg-brand hover:text-white"
+              aria-label={`Add category ${cat}`}
+            >
+              <Plus className="h-3 w-3" aria-hidden="true" />
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Suggestions dropdown */}
       {suggestions.length > 0 && inputValue && (

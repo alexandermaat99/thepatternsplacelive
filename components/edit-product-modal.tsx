@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { LISTING_COPY } from '@/lib/listing-copy';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -735,11 +736,12 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
 
             <div>
               <Label htmlFor="description">
-                Description
+                {LISTING_COPY.description.label}
                 <span className="text-muted-foreground text-sm font-normal ml-2">
                   ({formData.description.length}/500 characters)
                 </span>
               </Label>
+              <p className="-mt-0.5 mb-2 text-xs text-muted-foreground">{LISTING_COPY.description.help}</p>
               <div
                 className={
                   fieldErrors.description
@@ -788,7 +790,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
                     }
                   }}
                   required
-                  placeholder="Describe your product"
+                  placeholder={LISTING_COPY.description.placeholder}
                   rows={6}
                   maxLength={500}
                   className={`resize-y min-h-[120px] max-h-[300px] overflow-y-auto ${
@@ -810,11 +812,12 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
 
             <div>
               <Label htmlFor="details">
-                Details (Optional)
+                {LISTING_COPY.details.label}
                 <span className="text-muted-foreground text-sm font-normal ml-2">
                   ({formData.details.length}/10000 characters)
                 </span>
               </Label>
+              <p className="-mt-0.5 mb-2 text-xs text-muted-foreground">{LISTING_COPY.details.help}</p>
               <Textarea
                 id="details"
                 value={formData.details}
@@ -848,7 +851,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
                     setFormData({ ...formData, details: newText.substring(0, 10000) });
                   }
                 }}
-                placeholder="Additional product details, specifications, or information"
+                placeholder={LISTING_COPY.details.placeholder}
                 rows={4}
                 maxLength={10000}
                 className="resize-y min-h-[120px] max-h-[300px] overflow-y-auto"
@@ -1007,6 +1010,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
               </div>
 
               <CategoryInput
+                suggestFrom={{ title: formData.title, description: formData.description, details: formData.details, craft }}
                 value={formData.category}
                 onChange={value => setFormData({ ...formData, category: value })}
               />

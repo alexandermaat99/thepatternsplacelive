@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { LISTING_COPY } from '@/lib/listing-copy';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -568,11 +569,12 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
 
                 <div>
                   <Label htmlFor="description">
-                    Description
+                    {LISTING_COPY.description.label}
                     <span className="text-muted-foreground text-sm font-normal ml-2">
                       ({formData.description.length}/500 characters)
                     </span>
                   </Label>
+                  <p className="-mt-0.5 mb-2 text-xs text-muted-foreground">{LISTING_COPY.description.help}</p>
                   <div
                     className={
                       fieldErrors.description
@@ -593,7 +595,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                         }
                       }}
                       required
-                      placeholder="Describe your product"
+                      placeholder={LISTING_COPY.description.placeholder}
                       rows={4}
                       maxLength={500}
                       className={
@@ -618,11 +620,12 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
 
                 <div>
                   <Label htmlFor="details">
-                    Details (Optional)
+                    {LISTING_COPY.details.label}
                     <span className="text-muted-foreground text-sm font-normal ml-2">
                       ({formData.details.length}/10000 characters)
                     </span>
                   </Label>
+                  <p className="-mt-0.5 mb-2 text-xs text-muted-foreground">{LISTING_COPY.details.help}</p>
                   <Textarea
                     id="details"
                     value={formData.details}
@@ -632,7 +635,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                         setFormData({ ...formData, details: value });
                       }
                     }}
-                    placeholder="Additional product details, specifications, or information"
+                    placeholder={LISTING_COPY.details.placeholder}
                     rows={4}
                     maxLength={10000}
                   />
@@ -787,6 +790,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                 </div>
 
                 <CategoryInput
+                  suggestFrom={{ title: formData.title, description: formData.description, details: formData.details, craft }}
                   value={formData.category}
                   onChange={value => setFormData({ ...formData, category: value })}
                 />
