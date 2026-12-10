@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { UpdateNoticeStep } from '@/components/marketplace/update-notice-step';
 import { LISTING_COPY } from '@/lib/listing-copy';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -77,6 +78,8 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
   const { user, canSell, loading: authLoading } = useAuth();
   const { showToast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  // After saving new files: offer to email the people who bought it.
+  const [updateNoticeBuyers, setUpdateNoticeBuyers] = useState(0);
   const [showFeesModal, setShowFeesModal] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -657,6 +660,24 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
         }).catch(() => {});
       }
 
+      // New pattern files on a pattern people bought: offer to tell them.
+      const originalFiles = ((product as { files?: string[] | null }).files ?? []) as string[];
+      const filesChanged =
+        formData.files.length > 0 &&
+        (formData.files.length !== originalFiles.length ||
+          formData.files.some((f, i) => f !== originalFiles[i]));
+      if (filesChanged) {
+        const buyers = await fetch(`/api/listings/update-notice?productId=${product.id}`)
+          .then(r => (r.ok ? r.json() : { buyers: 0 }))
+          .then(d => Number(d.buyers) || 0)
+          .catch(() => 0);
+        if (buyers > 0) {
+          setIsLoading(false);
+          setUpdateNoticeBuyers(buyers);
+          return; // the modal shows the "let your buyers know?" step next
+        }
+      }
+
       // Success - close modal first, then refresh
       setIsLoading(false);
       onClose();
@@ -700,6 +721,17 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
             <DialogTitle>Edit Product</DialogTitle>
           </DialogHeader>
 
+          {updateNoticeBuyers > 0 ? (
+            <UpdateNoticeStep
+              productId={product.id}
+              buyers={updateNoticeBuyers}
+              onDone={() => {
+                setUpdateNoticeBuyers(0);
+                onClose();
+                router.refresh();
+              }}
+            />
+          ) : (
           <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
             {error && (
               <div className="p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-md">
@@ -1172,6 +1204,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
               </div>
             </DialogFooter>
           </form>
+          )}
         </DialogContent>
       </Dialog>
 

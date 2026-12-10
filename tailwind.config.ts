@@ -15,9 +15,10 @@ export default {
         brand: {
           DEFAULT: "#FC9CAA", // fills: tags, badges, bubbles, banners (white text on top)
           hover: "#FA8396", // hover/pressed state of a brand fill
-          ink: "#F43F5E", // pink text, links and icons on white
+          ink: "#E11D48", // pink text, links and icons on white (readable: 4.7:1 on white)
           soft: "#FFF1F2", // pale pink background tint
           line: "#FECDD3", // pink borders
+          deep: "#9F1239", // dark pink text on brand-soft backgrounds
         },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",

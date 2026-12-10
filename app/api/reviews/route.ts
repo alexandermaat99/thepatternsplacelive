@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { newReviewEmail, sendNote } from '@/lib/buyer-emails';
 import { createClient } from '@/lib/supabase/server';
 import { awardPointsForReview } from '@/lib/pattern-points';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
@@ -271,6 +272,13 @@ export async function POST(request: NextRequest) {
         .single();
       if (reviewed) await awardPointsForReview(user.id, productId, reviewed.user_id);
 
+      // Let the designer know (never blocks the review).
+      if (reviewed && reviewed.user_id !== user.id) {
+        notifyDesignerOfReview(productId, reviewed.user_id, rating, sanitizedComment || null).catch(e =>
+          console.error('Review notification failed:', e)
+        );
+      }
+
       return NextResponse.json({ review: newReview, message: 'Review created successfully' });
     }
   } catch (error) {
@@ -350,4 +358,15 @@ export async function DELETE(request: NextRequest) {
     console.error('Error in DELETE /api/reviews:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
+}
+
+async function notifyDesignerOfReview(productId: string, sellerId: string, rating: number, comment: string | null) {
+  const service = createServiceRoleClient();
+  const [{ data: product }, { data: seller }] = await Promise.all([
+    service.from('products').select('title').eq('id', productId).single(),
+    service.auth.admin.getUserById(sellerId),
+  ]);
+  const email = seller?.user?.email;
+  if (!product || !email) return;
+  await sendNote(email, newReviewEmail({ productId, title: product.title, rating, comment }));
 }

@@ -513,8 +513,8 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
           </CardHeader>
           <CardContent>
             {error && (
-              <div className="mb-4 p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-md">
-                <p className="text-sm text-rose-400 dark:text-rose-400">{error}</p>
+              <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-md">
+                <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
               </div>
             )}
             {!canSell && !formData.is_free ? (
@@ -538,7 +538,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                   <div
                     className={
                       fieldErrors.title
-                        ? 'rounded-md border-2 border-rose-300 focus-within:ring-2 focus-within:ring-rose-300 focus-within:ring-offset-0'
+                        ? 'rounded-md border-2 border-red-500 focus-within:ring-2 focus-within:ring-red-500 focus-within:ring-offset-0'
                         : ''
                     }
                   >
@@ -561,7 +561,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                     />
                   </div>
                   {fieldErrors.title && (
-                    <p className="text-sm text-rose-400 dark:text-rose-400 mt-1">
+                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">
                       {fieldErrors.title}
                     </p>
                   )}
@@ -578,7 +578,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                   <div
                     className={
                       fieldErrors.description
-                        ? 'rounded-md border-2 border-rose-300 focus-within:ring-2 focus-within:ring-rose-300 focus-within:ring-offset-0'
+                        ? 'rounded-md border-2 border-red-500 focus-within:ring-2 focus-within:ring-red-500 focus-within:ring-offset-0'
                         : ''
                     }
                   >
@@ -606,7 +606,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                     />
                   </div>
                   {fieldErrors.description && (
-                    <p className="text-sm text-rose-400 dark:text-rose-400 mt-1">
+                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">
                       {fieldErrors.description}
                     </p>
                   )}
@@ -682,7 +682,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                   <div
                     className={
                       fieldErrors.price && !formData.is_free
-                        ? 'rounded-md border-2 border-rose-300 focus-within:ring-2 focus-within:ring-rose-300 focus-within:ring-offset-0'
+                        ? 'rounded-md border-2 border-red-500 focus-within:ring-2 focus-within:ring-red-500 focus-within:ring-offset-0'
                         : ''
                     }
                   >
@@ -712,7 +712,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                     />
                   </div>
                   {fieldErrors.price && (
-                    <p className="text-sm text-rose-400 dark:text-rose-400 mt-1">
+                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">
                       {fieldErrors.price}
                     </p>
                   )}
@@ -819,7 +819,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                     required
                     className={`flex h-9 w-full rounded-md bg-transparent px-3 py-1 text-base shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm ${
                       fieldErrors.difficulty
-                        ? '!border-rose-300 focus-visible:!ring-rose-300 focus-visible:ring-2'
+                        ? '!border-red-500 focus-visible:!ring-red-500 focus-visible:ring-2'
                         : 'border border-input focus-visible:ring-1 focus-visible:ring-ring'
                     }`}
                   >
@@ -833,7 +833,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                     ))}
                   </select>
                   {fieldErrors.difficulty && (
-                    <p className="text-sm text-rose-400 dark:text-rose-400 mt-1">
+                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">
                       {fieldErrors.difficulty}
                     </p>
                   )}
@@ -870,7 +870,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                         onAiLabel={flag => setAiImageFlags(prev => [...prev, flag])}
                       />
                       {fieldErrors.images && (
-                        <p className="text-sm text-rose-400 dark:text-rose-400 mt-1">
+                        <p className="text-sm text-red-600 dark:text-red-400 mt-1">
                           {fieldErrors.images}
                         </p>
                       )}
@@ -892,7 +892,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                         maxFileSizeMB={100}
                       />
                       {fieldErrors.files && (
-                        <p className="text-sm text-rose-400 dark:text-rose-400 mt-1">
+                        <p className="text-sm text-red-600 dark:text-red-400 mt-1">
                           {fieldErrors.files}
                         </p>
                       )}

@@ -118,7 +118,7 @@ export function FabricCatalogGrid({ rows }: { rows: FabricCatalogRow[] }) {
                   <dt className="text-muted-foreground">Price / yd</dt>
                   <dd className="font-medium tabular-nums">{formatPrice(row.sell_price)}</dd>
                   <dt className="text-muted-foreground">Yards left</dt>
-                  <dd className={cn('tabular-nums', soldOut && 'font-semibold text-rose-500')}>
+                  <dd className={cn('tabular-nums', soldOut && 'font-semibold text-brand-ink')}>
                     {soldOut ? 'Sold out' : formatYards(row.current_quantity)}
                   </dd>
                 </dl>

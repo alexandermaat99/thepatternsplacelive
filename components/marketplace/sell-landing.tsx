@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ShieldCheck } from 'lucide-react';
+import { Download, EyeOff, FileText, ShieldCheck, Tag, Users } from 'lucide-react';
+import { FoundingDesignersSpotlight } from '@/components/marketplace/founding-designers-spotlight';
 import { COMPANY_INFO } from '@/lib/company-info';
 
 const SIGN_UP_URL = '/auth/sign-up?redirect=/marketplace/sell';
@@ -14,7 +15,7 @@ const STEPS = [
   },
   {
     title: 'Upload your pattern',
-    body: 'Add your PDF files, photos, a description, and a price, or list it for free. Buyers get your files by email as soon as they purchase.',
+    body: 'Add your PDF files, photos, a description and a price, or list it for free. Save it as a draft until it’s ready. Buyers get your files right away, by email and in their account.',
   },
   {
     title: 'Get paid',
@@ -22,18 +23,26 @@ const STEPS = [
   },
 ];
 
+const TOOLS = [
+  { icon: Tag, title: 'Your own discount codes', body: 'Run a sale or thank your followers. Share a link and the code applies itself.' },
+  { icon: FileText, title: 'Drafts', body: 'Save a listing before it’s finished. Only you can see it until you publish.' },
+  { icon: EyeOff, title: 'Hide anytime', body: 'Taking a break or updating a pattern? Hide it with one tap and bring it back later.' },
+  { icon: Download, title: 'Re-downloads for buyers', body: 'Buyers can always download their files again, watermarked with their email.' },
+  { icon: Users, title: 'Tell buyers about updates', body: 'Fixed something? Email everyone who bought it that there’s a new version.' },
+];
+
 /** Public "sell with us" page shown at /marketplace/sell to logged-out visitors. */
 export function SellLanding() {
   return (
     <div className="container mx-auto px-4 py-10 max-w-3xl space-y-10">
       <section className="text-center space-y-4">
-        <h1 className="text-3xl sm:text-4xl font-bold">Sell your sewing patterns</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold">Sell your patterns</h1>
         <p className="text-lg text-muted-foreground">
           {COMPANY_INFO.name} is a marketplace for independent creators selling digital sewing,
           knitting, crochet, and other crafting patterns. List your designs as instant downloads and
           keep doing what you love.
         </p>
-        <p className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5 text-sm font-medium text-rose-900 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-100">
+        <p className="inline-flex items-center gap-2 rounded-full border border-brand-line bg-brand-soft px-4 py-1.5 text-sm font-medium text-brand-deep dark:border-rose-900 dark:bg-rose-950 dark:text-rose-100">
           <ShieldCheck className="h-4 w-4" /> Your patterns are never sold or used to train AI
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
@@ -46,7 +55,7 @@ export function SellLanding() {
         </div>
       </section>
 
-      <section className="space-y-3 rounded-2xl border bg-gradient-to-br from-rose-50 via-background to-background p-6 dark:from-rose-950/30">
+      <section className="space-y-3 rounded-2xl border bg-gradient-to-br from-brand-soft via-background to-background p-6 dark:from-rose-950/30">
         <h2 className="text-2xl font-semibold">Your work is never used to train AI</h2>
         <p className="text-muted-foreground">
           We will never sell, license or share your patterns, files, photos or listings for AI
@@ -76,6 +85,23 @@ export function SellLanding() {
           ))}
         </div>
       </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold">Tools for your shop</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {TOOLS.map(t => (
+            <div key={t.title} className="flex items-start gap-3 rounded-xl border p-4">
+              <t.icon className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand-ink" aria-hidden="true" />
+              <div>
+                <h3 className="font-semibold">{t.title}</h3>
+                <p className="text-sm text-muted-foreground">{t.body}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <FoundingDesignersSpotlight />
 
       <section className="space-y-3">
         <h2 className="text-2xl font-semibold">Fees</h2>

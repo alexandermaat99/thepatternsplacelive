@@ -112,7 +112,7 @@ export function FabricDetailView({
             <dt className="text-muted-foreground">Price / yd</dt>
             <dd className="font-semibold tabular-nums">{formatPrice(fabric.sell_price)}</dd>
             <dt className="text-muted-foreground">Total yards left</dt>
-            <dd className={cn('tabular-nums', soldOut && 'font-semibold text-rose-500')}>
+            <dd className={cn('tabular-nums', soldOut && 'font-semibold text-brand-ink')}>
               {soldOut ? 'Sold out' : formatYards(fabric.current_quantity)}
             </dd>
             <dt className="text-muted-foreground">Width</dt>
@@ -145,17 +145,17 @@ export function FabricDetailView({
                       key={b.sku}
                       className={cn(
                         'flex flex-wrap items-baseline justify-between gap-2 px-3 py-2',
-                        boltSoldOut && 'bg-rose-50 dark:bg-rose-950/30'
+                        boltSoldOut && 'bg-brand-soft dark:bg-rose-950/30'
                       )}
                     >
-                      <span className={cn('text-muted-foreground', boltSoldOut && 'text-rose-700/80 dark:text-rose-300/80')}>
+                      <span className={cn('text-muted-foreground', boltSoldOut && 'text-brand-deep/80 dark:text-rose-300/80')}>
                         {b.label}{' '}
                         <span className="font-mono text-foreground/90">({b.sku})</span>
                       </span>
                       <span
                         className={cn(
                           'tabular-nums font-medium',
-                          boltSoldOut && 'font-semibold text-rose-500'
+                          boltSoldOut && 'font-semibold text-brand-ink'
                         )}
                       >
                         {boltSoldOut ? 'Sold out' : formatYards(b.current_quantity)}

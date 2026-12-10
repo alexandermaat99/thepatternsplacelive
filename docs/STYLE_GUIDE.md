@@ -12,9 +12,10 @@ Read this before adding or changing anything visual. If something you need isn't
 |---|---|---|
 | `brand` | `#FC9CAA` | Pink **fills**: tags, badges, the feedback bubble, nudges and banners. Always with **white** text. |
 | `brand-hover` | `#FA8396` | Hover or pressed state of a pink fill. |
-| `brand-ink` | `#F43F5E` | Pink **text**, links and icons on white. |
+| `brand-ink` | `#E11D48` | Pink **text**, links and icons on white (4.7:1, readable). |
 | `brand-soft` | `#FFF1F2` | Pale pink background behind a section or soft tag. |
 | `brand-line` | `#FECDD3` | Pink borders. |
+| `brand-deep` | `#9F1239` | Dark pink text on a `brand-soft` background. |
 
 - Use the tokens (`bg-brand`, `text-brand-ink`, …), never raw `rose-*` shades or hex values. `#E8A598` (salmon) and `rose-300/400/500` fills are **retired**.
 - **Black is the main action color** (primary buttons). Pink is for brand moments and highlights, not every button.
@@ -23,7 +24,13 @@ Read this before adding or changing anything visual. If something you need isn't
   - **emerald:** success, "Sewn sample"
   - **red:** errors and destructive actions
   - **difficulty colors:** difficulty tags only
-- The headline gradient (`rose-400 → rose-300 → rose-500` text) is the one allowed gradient. It's used on hero headlines only.
+- Allowed gradients:
+  - the hero headline text (`rose-400 → rose-300 → rose-500`);
+  - avatar placeholder circles (`rose-300 → rose-500`);
+  - soft background glows and the welcome banner tint.
+  Nothing else.
+- **Errors are red** (`text-red-600`, `border-red-500`, `bg-red-50`), never pink.
+- Dark mode keeps its `rose-950`-family tints. The tokens above are for light mode.
 
 ## Tags and badges
 - Use `<Pill>` (`components/ui/pill.tsx`):
@@ -59,4 +66,4 @@ Read this before adding or changing anything visual. If something you need isn't
 
 ## Emails
 - Personal-note style: small logo, plain text, plain links (see `lib/seller-update-email.ts`).
-- Email colors should use the same tokens (`#FC9CAA` fill, `#F43F5E` links). Older templates (`lib/email.ts`) still use the retired `#E8A598` and should be moved over when next edited.
+- Emails use the same colors via `lib/brand-colors.ts` (`BRAND.fill`, `BRAND.ink`, …).

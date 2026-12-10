@@ -3,6 +3,7 @@
  * Synchronous, straightforward - same pattern as test-email that works
  */
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
+import { BRAND } from './brand-colors';
 import { displayFileName } from '@/lib/purchase-files';
 import { Resend } from 'resend';
 import { watermarkPDF, isPDF } from '@/lib/watermark';
@@ -34,9 +35,9 @@ export async function sendPurchaseEmail(
 
   // Logo URL - use absolute URL for email clients (PNG works better than SVG in email)
   const logoUrl = `${COMPANY_INFO.urls.website}/icons/apple-touch-icon.png`;
-  const brandColor = '#E8A598';
-  const brandColorLight = '#E8A598';
-  const brandColorDark = '#d99184';
+  const brandColor = BRAND.fill;
+  const brandColorLight = BRAND.fill;
+  const brandColorDark = BRAND.ink;
 
   // Download and process files using signed URLs (same as test-email)
   const attachments: Array<{

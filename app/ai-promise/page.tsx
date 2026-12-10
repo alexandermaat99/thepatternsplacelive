@@ -99,7 +99,7 @@ export default function AiPromisePage() {
         <article className="space-y-12">
           <header className="space-y-4 text-center">
             <p className="inline-flex items-center gap-1.5 rounded-full border bg-background px-3 py-1 text-xs font-medium">
-              <ShieldCheck className="h-3.5 w-3.5 text-rose-400" /> Our AI promise
+              <ShieldCheck className="h-3.5 w-3.5 text-brand-ink" /> Our AI promise
             </p>
             <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
               Human-made patterns,{' '}
@@ -116,7 +116,7 @@ export default function AiPromisePage() {
           <section aria-label="Our promises" className="grid gap-4 sm:grid-cols-2">
             {PROMISES.map(p => (
               <div key={p.title} className="space-y-2 rounded-2xl border bg-background p-6 shadow-sm">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 text-rose-500 dark:bg-rose-950 dark:text-rose-300">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand-ink dark:bg-rose-950 dark:text-rose-300">
                   <p.icon className="h-5 w-5" />
                 </div>
                 <h2 className="font-semibold">{p.title}</h2>
@@ -125,7 +125,7 @@ export default function AiPromisePage() {
             ))}
           </section>
 
-          <section className="rounded-3xl border bg-gradient-to-br from-rose-50 via-background to-background p-8 text-center dark:from-rose-950/30 sm:p-10">
+          <section className="rounded-3xl border bg-gradient-to-br from-brand-soft via-background to-background p-8 text-center dark:from-rose-950/30 sm:p-10">
             <h2 className="text-2xl font-bold">A home for designers who want their work protected</h2>
             <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
               Free to list, no listing or ad fees, and you keep the rights to everything you make.

@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { BRAND } from './brand-colors';
 import { COMPANY_INFO } from './company-info';
 import { escapeHtml, previewText, productPageUrl, PURCHASES_URL } from './email-format';
 
@@ -48,9 +49,9 @@ export async function sendProductDeliveryEmail(
     // Logo URL - use absolute URL for email clients (PNG works better than SVG in email)
     // Note: Many email clients block images by default, but users can enable them
     const logoUrl = `${COMPANY_INFO.urls.website}/icons/apple-touch-icon.png`;
-    const brandColor = '#E8A598';
-    const brandColorLight = '#E8A598';
-    const brandColorDark = '#d99184';
+    const brandColor = BRAND.fill;
+    const brandColorLight = BRAND.fill;
+    const brandColorDark = BRAND.ink;
 
     const description = data.productDescription ? previewText(data.productDescription) : null;
     const productUrl = data.productId ? productPageUrl(data.productId) : null;
@@ -229,6 +230,8 @@ interface SellerSaleNotificationData {
   netAmount: number;
   buyerName?: string;
   buyerEmail?: string;
+  /** e.g. "SPRING20 (−$2.00)" when the buyer used one of the designer's codes */
+  discountNote?: string;
 }
 
 /**
@@ -257,9 +260,9 @@ export async function sendSellerSaleNotificationEmail(
     const fromName = process.env.RESEND_FROM_NAME || COMPANY_INFO.name;
 
     const logoUrl = `${COMPANY_INFO.urls.website}/icons/apple-touch-icon.png`;
-    const brandColor = '#E8A598';
-    const brandColorLight = '#E8A598';
-    const brandColorDark = '#d99184';
+    const brandColor = BRAND.fill;
+    const brandColorLight = BRAND.fill;
+    const brandColorDark = BRAND.ink;
 
     // Format currency amounts
     const formatCurrency = (amount: number) => {
@@ -316,8 +319,12 @@ export async function sendSellerSaleNotificationEmail(
                     <td style="padding: 8px 0; color: #666; font-size: 14px;">Sale Amount:</td>
                     <td style="padding: 8px 0; text-align: right; color: #333; font-size: 14px; font-weight: 600;">${formatCurrency(data.saleAmount)}</td>
                   </tr>
-                  <tr>
-                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Platform Fee:</td>
+                  ${data.discountNote ? `<tr>
+                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Your discount code:</td>
+                    <td style="padding: 8px 0; text-align: right; color: #666; font-size: 14px;">${escapeHtml(data.discountNote)}</td>
+                  </tr>
+                  ` : ''}<tr>
+                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Fees:</td>
                     <td style="padding: 8px 0; text-align: right; color: #666; font-size: 14px;">-${formatCurrency(data.platformFee)}</td>
                   </tr>
                   <tr style="border-top: 2px solid ${brandColorLight}40; margin-top: 8px;">
@@ -395,7 +402,7 @@ Order ID: ${data.orderId}
 
 Sale Breakdown:
 Sale Amount: ${formatCurrency(data.saleAmount)}
-Platform Fee: -${formatCurrency(data.platformFee)}
+${data.discountNote ? `Discount code: ${data.discountNote}\n` : ''}Fees: -${formatCurrency(data.platformFee)}
 Your Earnings: ${formatCurrency(data.netAmount)}
 
 ${data.buyerName || data.buyerEmail ? `Buyer Information:\n${data.buyerName ? `Name: ${data.buyerName}\n` : ''}${data.buyerEmail ? `Email: ${data.buyerEmail}\n` : ''}` : ''}

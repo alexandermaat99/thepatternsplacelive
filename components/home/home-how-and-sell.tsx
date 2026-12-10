@@ -48,7 +48,7 @@ export function HomeHowItWorks() {
                       >
                         {String(i + 1).padStart(2, '0')}
                       </span>
-                      <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-100 text-rose-500 shadow-sm [transform:translateZ(45px)] dark:bg-rose-950 dark:text-rose-300">
+                      <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink shadow-sm [transform:translateZ(45px)] dark:bg-rose-950 dark:text-rose-300">
                         <step.icon className="h-6 w-6" />
                       </div>
                       <div className="space-y-2 [transform:translateZ(25px)]">
@@ -75,11 +75,11 @@ export function HomeSellCta() {
   return (
     <section aria-labelledby="home-sell">
       <div className="container mx-auto max-w-7xl px-4 py-12">
-        <div className="rounded-3xl border bg-gradient-to-br from-rose-50 via-background to-background p-8 sm:p-10 dark:from-rose-950/30">
+        <div className="rounded-3xl border bg-gradient-to-br from-brand-soft via-background to-background p-8 sm:p-10 dark:from-rose-950/30">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
             <div className="space-y-4">
               <p className="inline-flex items-center gap-1.5 rounded-full border bg-background px-3 py-1 text-xs font-medium">
-                <Sparkles className="h-3.5 w-3.5 text-rose-400" /> For pattern designers
+                <Sparkles className="h-3.5 w-3.5 text-brand-ink" /> For pattern designers
               </p>
               <h2 id="home-sell" className="text-2xl sm:text-3xl font-bold">
                 Sell your patterns here, and keep what you earn

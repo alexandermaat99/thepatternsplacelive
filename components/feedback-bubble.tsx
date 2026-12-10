@@ -198,7 +198,7 @@ export function FeedbackBubble() {
                 disabled={
                   isSubmitting || !message.trim() || message.trim().length > MAX_MESSAGE_LENGTH
                 }
-                className="bg-rose-500 hover:bg-rose-600"
+                className="bg-brand hover:bg-brand-hover text-white"
               >
                 {isSubmitting ? (
                   <>

@@ -74,9 +74,11 @@ interface ProductDetailProps {
   product: Product;
   /** In-stock fabrics for "Buy fabric for this pattern" (server-loaded). */
   fabricOptions?: OrderableFabric[];
+  /** Hidden or draft listing (seen by its designer, an admin or a past buyer): no buying. */
+  unavailable?: boolean;
 }
 
-export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
+export function ProductDetail({ product, fabricOptions, unavailable = false }: ProductDetailProps) {
   const fabricRequirements = normalizeFabricRequirements(product.fabric_requirements);
   const craft = normalizeCraft(product.craft);
   const yarnRequirements = normalizeYarnRequirements(product.yarn_requirements);
@@ -429,7 +431,7 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Product
               </Button>
-            ) : isFree ? (
+            ) : unavailable ? null : isFree ? (
               <Button
                 onClick={handleFreeDownload}
                 className="w-full bg-green-600 hover:bg-green-700"

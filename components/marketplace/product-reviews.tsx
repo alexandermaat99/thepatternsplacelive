@@ -455,10 +455,10 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
         <Card className="mb-6">
           <CardContent className="p-6">
             {!userReview && !isEditing && (
-              <div className="mb-4 p-3 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800 rounded-lg">
+              <div className="mb-4 p-3 bg-brand-soft dark:bg-rose-950/20 border border-brand-line dark:border-rose-800 rounded-lg">
                 <div className="flex items-center gap-2">
-                  <Award className="h-4 w-4 text-rose-600 dark:text-rose-400" />
-                  <p className="text-sm text-rose-800 dark:text-rose-200">
+                  <Award className="h-4 w-4 text-brand-ink dark:text-rose-400" />
+                  <p className="text-sm text-brand-deep dark:text-rose-200">
                     <strong>Earn {PATTERN_POINTS.LEAVE_REVIEW} Pattern Points</strong> for leaving a
                     review!
                   </p>

@@ -58,7 +58,7 @@ export default function FeesPage() {
               Lower than Etsy: no listing fees and no ad fees.
             </p>
             <p className="text-sm mb-4">Here&apos;s how fees are calculated per sale:</p>
-            <div className="p-4 rounded border-2 border-rose-200 dark:border-white">
+            <div className="p-4 rounded border-2 border-brand-line dark:border-white">
               <FeeBreakdown />
             </div>
           </div>

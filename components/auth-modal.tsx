@@ -444,7 +444,7 @@ export function AuthModal({
           setRepeatPassword('');
           setView('login');
         }}
-        className="mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-rose-300"
+        className="mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand"
       >
         Back to Sign In
       </Button>

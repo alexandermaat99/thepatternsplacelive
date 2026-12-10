@@ -22,7 +22,7 @@ export function FeeBreakdown() {
       <div className="pt-2 border-t border-muted">
         <p className="text-xs text-muted-foreground mb-1">
           Platform Fee {'->'}{' '}
-          <span className="text-xs font-bold text-rose-300 dark:text-rose-400">
+          <span className="text-xs font-bold text-brand-ink dark:text-rose-400">
             {COMPANY_INFO.name}
           </span>
         </p>
@@ -35,7 +35,7 @@ export function FeeBreakdown() {
       <div className="pt-2 border-t border-muted">
         <p className="text-xs text-muted-foreground mb-1">
           Payment Processing Fee {'->'}{' '}
-          <span className="text-xs font-bold text-rose-300 dark:text-rose-400">Stripe</span>
+          <span className="text-xs font-bold text-brand-ink dark:text-rose-400">Stripe</span>
         </p>
         <p className="text-sm font-medium text-foreground">
           {pct(fees.paymentProcessingPercent)} + {usd(fees.paymentProcessingFlatCents)}

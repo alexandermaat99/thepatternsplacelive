@@ -15,12 +15,29 @@ import { missingForPublish, unlistedLabel } from '@/lib/listing-completeness';
 
 type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
 
-/** The designer and admins can open a draft or hidden listing. */
-async function canSeeUnlisted(supabase: ServerSupabase, userId: string | null, ownerId: string) {
-  if (!userId) return false;
-  if (userId === ownerId) return true;
+/**
+ * Who can open a draft or hidden listing: the designer, admins, and people who
+ * already bought it (so they can still see their files and leave a review).
+ */
+async function unlistedAccess(
+  supabase: ServerSupabase,
+  userId: string | null,
+  ownerId: string,
+  productId: string
+): Promise<'owner' | 'admin' | 'buyer' | null> {
+  if (!userId) return null;
+  if (userId === ownerId) return 'owner';
   const { data } = await supabase.from('profiles').select('admin').eq('id', userId).maybeSingle();
-  return !!data?.admin;
+  if (data?.admin) return 'admin';
+  const { data: order } = await supabase
+    .from('orders')
+    .select('id')
+    .eq('product_id', productId)
+    .eq('buyer_id', userId)
+    .eq('status', 'completed')
+    .limit(1)
+    .maybeSingle();
+  return order ? 'buyer' : null;
 }
 
 interface ProductPageProps {
@@ -62,7 +79,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!(await canSeeUnlisted(supabase, user?.id ?? null, product.user_id))) notFound();
+    if (!(await unlistedAccess(supabase, user?.id ?? null, product.user_id, id))) notFound();
     return { title: `Draft: ${product.title}`, robots: { index: false, follow: false } };
   }
 
@@ -174,7 +191,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
     // Google will eventually remove these from index
     notFound();
   }
-  if (!product.is_active && !(await canSeeUnlisted(supabase, userId, product.user_id))) {
+  const unlistedRole = product.is_active ? null : await unlistedAccess(supabase, userId, product.user_id, id);
+  if (!product.is_active && !unlistedRole) {
     notFound();
   }
 
@@ -231,7 +249,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <div className="container mx-auto px-4 py-4 sm:py-8">
         {isAdmin && <ProductModerationPanel productId={id} hidden={moderation} review={activeReview} />}
         {isOwner && review && userId && <ListingReviewBanner review={review} userId={userId} />}
-        {!product.is_active && (
+        {unlistedRole === 'buyer' && (
+          <div className="mb-4 rounded-xl border bg-muted/60 p-4 text-sm">
+            <p className="font-semibold">This pattern isn&apos;t available to new shoppers right now.</p>
+            <p className="text-muted-foreground">
+              You bought it, so you can still download your files below and leave a review.
+            </p>
+          </div>
+        )}
+        {!product.is_active && unlistedRole !== 'buyer' && (
           <UnlistedBanner
             productId={id}
             isOwner={isOwner}
@@ -239,7 +265,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             missing={missingForPublish(product)}
           />
         )}
-        <ProductDetail product={product} fabricOptions={fabricOptions} />
+        <ProductDetail product={product} fabricOptions={fabricOptions} unavailable={!product.is_active} />
       </div>
     </>
   );

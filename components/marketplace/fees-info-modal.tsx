@@ -26,7 +26,7 @@ export function FeesInfoModal({ isOpen, onClose }: FeesInfoModalProps) {
               Lower than Etsy: no listing fees and no ad fees.
             </p>
             <p className="text-sm">Here's how fees are calculated per sale:</p>
-            <div className="p-4 rounded border-2 border-rose-200 dark:border-white">
+            <div className="p-4 rounded border-2 border-brand-line dark:border-white">
               <FeeBreakdown />
             </div>
           </div>

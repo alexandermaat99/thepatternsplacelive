@@ -7,7 +7,7 @@ const POINTS = [
     icon: HandHeart,
     title: 'Designers come first',
     body: 'No listing fees. Designers keep the rights to their work, and it’s never sold or used to train AI.',
-    chip: 'bg-rose-100 text-rose-500 dark:bg-rose-950 dark:text-rose-300',
+    chip: 'bg-brand-soft text-brand-ink dark:bg-rose-950 dark:text-rose-300',
   },
   {
     icon: PenTool,
@@ -46,8 +46,6 @@ export function WhyDifferent() {
               <Reveal key={p.title} delay={150 + i * 90} className="[transform-style:preserve-3d]">
                 <div className="h-full [transform:translateZ(30px)]">
                   <div className="group/tile relative h-full rounded-2xl bg-background/95 p-4 shadow-sm ring-1 ring-border/60 transition duration-300 hover:-translate-y-1 hover:shadow-md dark:bg-muted">
-                    {/* stitching that appears on hover */}
-                    <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-dashed border-transparent transition-colors duration-300 group-hover/tile:border-rose-300" />
                     <div
                       className={`mb-3 inline-flex h-9 w-9 items-center justify-center rounded-xl ${p.chip}`}
                     >
