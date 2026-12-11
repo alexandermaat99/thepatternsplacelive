@@ -3,12 +3,28 @@ import { ProductCard } from '@/components/marketplace/product-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Package, Plus, Tag } from 'lucide-react';
+import { Eye, Package, Plus, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { ProductActions } from '@/components/product-actions';
 import { BackButton } from '@/components/back-button';
 import { ListingVisibilityButton } from '@/components/marketplace/listing-visibility-button';
 import { unlistedLabel } from '@/lib/listing-completeness';
+import { getViewStats, type ViewStats } from '@/lib/product-view-stats';
+
+/** "12 views this week · 340 total" under each pattern. */
+function ViewsLine({ stats }: { stats: ViewStats | undefined }) {
+  if (!stats) return null;
+  const plural = (n: number) => (n === 1 ? 'view' : 'views');
+  return (
+    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <Eye className="h-3.5 w-3.5 shrink-0" />
+      <span>
+        <span className="font-medium text-foreground">{stats.week.toLocaleString()}</span>{' '}
+        {plural(stats.week)} this week · {stats.total.toLocaleString()} total
+      </span>
+    </p>
+  );
+}
 
 export default async function MyProductsPage() {
   const supabase = await createClient();
@@ -45,6 +61,9 @@ export default async function MyProductsPage() {
   const activeProducts = activeProductsResult.data || [];
   const inactiveProducts = inactiveProductsResult.data || [];
   const products = [...activeProducts, ...inactiveProducts];
+  // Only this designer's own product ids (filtered by user_id above).
+  const viewStats = await getViewStats(products.map(p => p.id));
+  const viewsThisWeek = [...viewStats.values()].reduce((sum, v) => sum + v.week, 0);
 
   if (activeProductsResult.error) {
     console.error('Error fetching active products:', activeProductsResult.error);
@@ -81,7 +100,7 @@ export default async function MyProductsPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">Total Products</CardTitle>
@@ -106,7 +125,19 @@ export default async function MyProductsPage() {
             <div className="text-2xl font-bold text-orange-600">{inactiveProducts.length}</div>
           </CardContent>
         </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Pattern page views, last 7 days</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{viewsThisWeek.toLocaleString()}</div>
+          </CardContent>
+        </Card>
       </div>
+      <p className="-mt-5 mb-8 text-xs text-muted-foreground">
+        Views count shoppers opening your pattern pages. Your own visits, search engines and link
+        previews aren&apos;t counted.
+      </p>
 
       {/* Active Products */}
       {activeProducts.length > 0 && (
@@ -122,6 +153,7 @@ export default async function MyProductsPage() {
                   <ProductCard product={product} hideFavorite={true} />
                   <ProductActions product={product} />
                 </div>
+                <ViewsLine stats={viewStats.get(product.id)} />
                 <ListingVisibilityButton productId={product.id} active className="w-full" />
               </div>
             ))}
@@ -150,6 +182,7 @@ export default async function MyProductsPage() {
                   />
                   <ProductActions product={product} />
                 </div>
+                <ViewsLine stats={viewStats.get(product.id)} />
                 <ListingVisibilityButton productId={product.id} active={false} className="w-full" />
               </div>
             ))}

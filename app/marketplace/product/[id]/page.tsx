@@ -7,6 +7,8 @@ import type { ListingReview } from '@/lib/listing-reviews';
 import { getOrderableFabrics } from '@/lib/fabric-catalog';
 import { normalizeFabricRequirements } from '@/lib/fabric-requirements';
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
+import { isBotUserAgent } from '@/lib/product-view-stats';
 import { Metadata } from 'next';
 import { COMPANY_INFO } from '@/lib/company-info';
 import { ProductStructuredData, BreadcrumbStructuredData } from '@/components/structured-data';
@@ -179,8 +181,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   // Record the product view (don't await - fire and forget for performance)
-  // Only track if viewer is not the product owner
-  if (userId !== product.user_id) {
+  // Only track if viewer is not the product owner, and not a bot or link preview
+  if (userId !== product.user_id && !isBotUserAgent((await headers()).get('user-agent'))) {
     Promise.resolve(
       supabase.rpc('record_product_view', {
         p_product_id: id,
