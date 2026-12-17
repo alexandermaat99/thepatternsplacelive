@@ -20,10 +20,14 @@ const KEYWORDS: Record<string, string[]> = {
   unisex: ['unisex'],
   womens: ['women', 'womens', "women's", 'ladies'],
   mens: ['men', 'mens', "men's", 'menswear'],
+  'in the hoop': ['in the hoop', 'ith'],
+  applique: ['applique', 'appliqué'],
+  'freestanding lace': ['freestanding lace', 'fsl'],
+  monogram: ['monogram', 'font', 'alphabet'],
   'beginner friendly': ['beginner', 'beginners', 'beginner-friendly', 'easy', 'first project'],
 };
 
-const CRAFT_CATEGORY: Record<string, string> = { sewing: 'sewing', knitting: 'knitting', crochet: 'crochet' };
+const CRAFT_CATEGORY: Record<string, string> = { sewing: 'sewing', knitting: 'knitting', crochet: 'crochet', embroidery: 'machine embroidery' };
 
 const escape = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const MATCHERS = Object.entries(KEYWORDS).map(([category, words]) => ({

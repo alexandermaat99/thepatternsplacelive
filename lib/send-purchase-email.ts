@@ -49,6 +49,9 @@ export async function sendPurchaseEmail(
   const supabaseAdmin = createServiceRoleClient();
 
   for (const filePath of data.filePaths) {
+    // Legacy path (single-item checkout). Zips aren't attached; buyers get
+    // them from My Purchases, which this email links to.
+    if (filePath.toLowerCase().endsWith('.zip')) continue;
     try {
       // Create signed URL (works reliably)
       const { data: signedUrlData, error: urlError } = await supabaseAdmin.storage

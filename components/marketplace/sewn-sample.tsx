@@ -6,10 +6,11 @@ import { cn } from '@/lib/utils';
 import { normalizeCraft } from '@/lib/yarn-requirements';
 import { BadgeInfo } from '@/components/marketplace/badge-info';
 
-const MADE: Record<'sewing' | 'knitting' | 'crochet', { verb: string; label: string }> = {
+const MADE: Record<'sewing' | 'knitting' | 'crochet' | 'embroidery', { verb: string; label: string }> = {
   sewing: { verb: 'sewn', label: 'Sewn sample' },
   knitting: { verb: 'knitted', label: 'Knitted sample' },
   crochet: { verb: 'crocheted', label: 'Crocheted sample' },
+  embroidery: { verb: 'stitched', label: 'Stitched sample' },
 };
 
 /** Seller-side checkbox: "my photos show a garment sewn from this pattern". */

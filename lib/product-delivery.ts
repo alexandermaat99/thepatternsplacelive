@@ -3,6 +3,9 @@ import { watermarkPDF, isPDF } from '@/lib/watermark';
 import { sendProductDeliveryEmail } from '@/lib/email';
 import { displayFileName } from '@/lib/purchase-files';
 
+/** How long the emailed .zip download links work (then: My Purchases). */
+const ZIP_LINK_DAYS = 14;
+
 interface DeliveryProduct {
   id: string;
   title: string;
@@ -77,7 +80,20 @@ export async function deliverProductToCustomer(
     }
 
     // Store files array after null check to satisfy TypeScript
-    const files = product.files;
+    // .zip files (e.g. embroidery designs) go as download links: they can be
+    // too big for email and can't be watermarked. Everything else is attached.
+    const zipPaths = product.files.filter(f => f.toLowerCase().endsWith('.zip'));
+    const files = product.files.filter(f => !f.toLowerCase().endsWith('.zip'));
+    const downloadLinks: { name: string; url: string }[] = [];
+    for (const path of zipPaths) {
+      const { data: signed } = await supabaseAdmin.storage
+        .from('product-files')
+        .createSignedUrl(path, ZIP_LINK_DAYS * 24 * 3600, { download: displayFileName(path) });
+      if (signed?.signedUrl) downloadLinks.push({ name: displayFileName(path), url: signed.signedUrl });
+      else console.error(`❌ Couldn't create a download link for ${path}`);
+    }
+    const { data: craftRow } = await supabase.from('products').select('craft').eq('id', product.id).maybeSingle();
+    const craft = (craftRow as { craft?: string } | null)?.craft ?? 'sewing';
 
     // Download and process files
     const attachments: Array<{
@@ -201,7 +217,7 @@ export async function deliverProductToCustomer(
       `📊 File processing summary: ${attachments.length}/${files.length} files successfully processed`
     );
 
-    if (attachments.length === 0) {
+    if (attachments.length === 0 && downloadLinks.length === 0) {
       console.error(`❌ CRITICAL: No files could be processed for delivery!`);
       console.error(`   Product ID: ${product.id}`);
       console.error(`   Product Title: ${product.title}`);
@@ -247,6 +263,9 @@ export async function deliverProductToCustomer(
       sellerName,
       orderId: order.id,
       attachments,
+      downloadLinks,
+      linkDays: ZIP_LINK_DAYS,
+      craft,
     });
     const emailTime = Date.now() - emailStartTime;
     console.log(`📧 Email send completed in ${emailTime}ms`);

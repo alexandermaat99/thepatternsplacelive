@@ -32,7 +32,7 @@ const BENEFITS = [
 
 const STEPS = [
   { icon: UserPlus, title: 'Create your shop', body: 'Free, in a minute' },
-  { icon: Upload, title: 'Upload your PDF', body: 'Photos, price, done' },
+  { icon: Upload, title: 'Upload your files', body: 'PDFs or embroidery zips' },
   { icon: Wallet, title: 'Get paid', body: 'Straight to your bank' },
 ];
 
@@ -46,11 +46,11 @@ const TOOLS = [
 const FAQ = [
   {
     q: 'What can I sell?',
-    a: 'Human-made digital patterns you have the right to sell: your own designs, or public domain and openly licensed patterns with the designer credited. AI-generated patterns and services (commissions, sewing for hire) aren’t allowed.',
+    a: 'Human-made sewing, knitting and crochet patterns and machine embroidery designs that you have the right to sell: your own designs, or public domain and openly licensed patterns with the designer credited. AI-generated designs and services (commissions, sewing for hire) aren’t allowed.',
   },
   {
     q: 'How do buyers get my files?',
-    a: 'Right away, by email and in their account. PDFs are watermarked with the buyer’s email to discourage sharing.',
+    a: 'Right away, by email and in their account. PDFs are watermarked with the buyer’s email to discourage sharing. Embroidery designs and other .zip files are safety-checked when you upload them and sent as a download link.',
     link: { href: '/marketplace/watermarking-info', label: 'How watermarking works' },
   },
   {
@@ -95,7 +95,7 @@ export async function SellLanding() {
               </span>
             </h1>
             <p className="max-w-md text-lg text-muted-foreground">
-              A marketplace just for indie sewing, knitting and crochet designers.
+              A marketplace just for indie sewing, knitting, crochet and embroidery designers.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">

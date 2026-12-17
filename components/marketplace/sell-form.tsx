@@ -1,6 +1,13 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { EmbroideryDetailsInput } from '@/components/marketplace/embroidery-details-input';
+import {
+  emptyEmbroideryDetails,
+  normalizeEmbroideryDetails,
+  sortFormats,
+  type EmbroideryDetails,
+} from '@/lib/embroidery';
 import { LISTING_COPY } from '@/lib/listing-copy';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,6 +30,7 @@ import {
 } from '@/components/marketplace/yarn-requirements-input';
 import {
   normalizeYarnRequirements,
+  usesFabric,
   usesYarn,
   type Craft,
   type YarnRequirements,
@@ -88,6 +96,9 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
   const [yarnRequirements, setYarnRequirements] = useState<YarnRequirements | null>(null);
   const [sewnSample, setSewnSample] = useState(false);
   const [aiImageFlags, setAiImageFlags] = useState<AiImageFlag[]>([]);
+  const [embroideryDetails, setEmbroideryDetails] = useState<EmbroideryDetails>(emptyEmbroideryDetails);
+  const [detectedFormats, setDetectedFormats] = useState<string[]>([]);
+  const [filesBusy, setFilesBusy] = useState(false);
 
   // ---- Leaving before publishing: offer to save a draft ----
   const isDirty = !!(
@@ -234,7 +245,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
 
     // Validate files
     if (!formData.files || formData.files.length === 0) {
-      errors.files = 'Please upload at least one PDF file';
+      errors.files = 'Please upload at least one file';
     }
 
     // Set errors immediately
@@ -279,6 +290,11 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
       if (!asDraft && !validateForm()) {
         setIsLoading(false);
         showToast('Please fix the errors in the form', 'error');
+        return;
+      }
+
+      if (filesBusy) {
+        showToast('Wait for your files to finish uploading and checking.', 'error');
         return;
       }
 
@@ -330,19 +346,21 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
 
       // Additional validation (should already be caught by validateForm, but double-check)
       if (!asDraft && (!formData.files || formData.files.length === 0)) {
-        setFieldErrors({ files: 'Please upload at least one PDF file for your product' });
+        setFieldErrors({ files: 'Please upload at least one file for your product' });
         setIsLoading(false);
         return;
       }
 
       const supabase = createClient();
-      const fabric = usesYarn(craft) ? null : normalizeFabricRequirements(fabricRequirements);
+      const fabric = usesFabric(craft) ? normalizeFabricRequirements(fabricRequirements) : null;
       const yarn = usesYarn(craft) ? normalizeYarnRequirements(yarnRequirements) : null;
+      const embroidery = craft === 'embroidery' ? normalizeEmbroideryDetails(embroideryDetails) : null;
       // Only sent when used, so listing still works before
       // sql/add-craft-and-yarn-requirements.sql has been run.
       const craftFields = {
         ...(craft !== 'sewing' && { craft }),
         ...(yarn && { yarn_requirements: yarn }),
+        ...(embroidery && { embroidery_details: embroidery }),
       };
       const listing = {
           title: formData.title.trim(),
@@ -366,7 +384,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
         .insert({ ...listing, ...craftFields })
         .select()
         .single();
-      if (error?.code === 'PGRST204' && Object.keys(craftFields).length > 0) {
+      if (error?.code === 'PGRST204' && Object.keys(craftFields).length > 0 && craft !== 'embroidery') {
         // The craft/yarn columns don't exist yet: list it without them.
         console.warn('Craft/yarn columns missing; run sql/add-craft-and-yarn-requirements.sql');
         ({ data: product, error } = await supabase
@@ -635,7 +653,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                         setFormData({ ...formData, details: value });
                       }
                     }}
-                    placeholder={LISTING_COPY.details.placeholder}
+                    placeholder={craft === 'embroidery' ? LISTING_COPY.details.embroideryPlaceholder : LISTING_COPY.details.placeholder}
                     rows={4}
                     maxLength={10000}
                   />
@@ -841,7 +859,13 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
 
                 <CraftPicker value={craft} onChange={setCraft} />
 
-                {usesYarn(craft) ? (
+                {craft === 'embroidery' ? (
+                  <EmbroideryDetailsInput
+                    value={embroideryDetails}
+                    onChange={setEmbroideryDetails}
+                    detectedFormats={detectedFormats}
+                  />
+                ) : usesYarn(craft) ? (
                   <YarnRequirementsInput
                     craft={craft}
                     value={yarnRequirements}
@@ -889,7 +913,12 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
                         }}
                         userId={user.id}
                         maxFiles={10}
-                        maxFileSizeMB={100}
+                        craft={craft}
+                        onBusyChange={setFilesBusy}
+                        onFormatsDetected={found => {
+                          setDetectedFormats(prev => sortFormats([...prev, ...found]));
+                          setEmbroideryDetails(prev => ({ ...prev, formats: sortFormats([...prev.formats, ...found]) }));
+                        }}
                       />
                       {fieldErrors.files && (
                         <p className="text-sm text-red-600 dark:text-red-400 mt-1">
@@ -936,6 +965,7 @@ export function SellForm({ user, profile, stripeStatus, canSell }: SellFormProps
             fabricRequirements={fabricRequirements}
             craft={craft}
             yarnRequirements={yarnRequirements}
+            embroideryDetails={embroideryDetails}
             sewnSample={sewnSample}
           />
         </div>

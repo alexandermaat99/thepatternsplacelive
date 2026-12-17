@@ -5,7 +5,8 @@ import { displayFileName } from '@/lib/purchase-files';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { createClient } from '@/lib/supabase/client';
-import { Upload, X, File, Loader2, Download, Info } from 'lucide-react';
+import { Upload, X, File, Loader2, Download, Info, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { formatLabel } from '@/lib/embroidery';
 import Link from 'next/link';
 
 interface FileItem {
@@ -15,7 +16,12 @@ interface FileItem {
   fileSize?: number;
   file?: File;
   uploading?: boolean;
+  /** .zip safety check: running, passed (with what's inside), or not run yet */
+  scan?: { state: 'checking' } | { state: 'ok'; formats: string[]; hasPdf: boolean; fileCount: number } | { state: 'unchecked' };
 }
+
+const isZip = (name: string) => name.toLowerCase().endsWith('.zip');
+const isPdfFile = (f: { type?: string; name: string }) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
 
 interface DigitalFileUploadProps {
   value?: string[]; // Array of file paths in storage
@@ -23,6 +29,12 @@ interface DigitalFileUploadProps {
   userId: string;
   maxFiles?: number;
   maxFileSizeMB?: number;
+  /** Embroidery listings get embroidery-specific wording. */
+  craft?: string;
+  /** Formats found inside uploaded zips (to fill in the listing details). */
+  onFormatsDetected?: (formats: string[]) => void;
+  /** True while files are uploading or being checked (block saving). */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 export function DigitalFileUpload({
@@ -30,8 +42,13 @@ export function DigitalFileUpload({
   onChange,
   userId,
   maxFiles = 10,
-  maxFileSizeMB = 100,
+  maxFileSizeMB = 50,
+  craft,
+  onFormatsDetected,
+  onBusyChange,
 }: DigitalFileUploadProps) {
+  const embroidery = craft === 'embroidery';
+  const [rejected, setRejected] = useState<{ name: string; issues: string[] }[]>([]);
   const [files, setFiles] = useState<FileItem[]>(
     value.map((path, index) => ({
       id: `existing-${index}`,
@@ -41,6 +58,69 @@ export function DigitalFileUpload({
   );
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Busy while anything is uploading or being checked.
+  const busy = files.some(f => f.uploading || f.scan?.state === 'checking');
+  React.useEffect(() => {
+    onBusyChange?.(busy);
+  }, [busy]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Existing zips (editing a listing): load their check results.
+  React.useEffect(() => {
+    const zips = value.filter(isZip);
+    if (zips.length === 0) return;
+    createClient()
+      .from('product_file_scans')
+      .select('path, ok, formats, has_pdf, file_count')
+      .in('path', zips)
+      .then(({ data }) => {
+        const byPath = new Map((data ?? []).map(r => [r.path, r]));
+        setFiles(prev =>
+          prev.map(f => {
+            if (!isZip(f.url)) return f;
+            const r = byPath.get(f.url);
+            return {
+              ...f,
+              scan: r?.ok
+                ? { state: 'ok', formats: r.formats ?? [], hasPdf: !!r.has_pdf, fileCount: r.file_count ?? 0 }
+                : { state: 'unchecked' },
+            };
+          })
+        );
+        const found = (data ?? []).filter(r => r.ok).flatMap(r => r.formats ?? []);
+        if (found.length) onFormatsDetected?.(found);
+      });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const checkZip = async (itemId: string, path: string, name: string) => {
+    setFiles(prev => prev.map(f => (f.id === itemId ? { ...f, scan: { state: 'checking' } } : f)));
+    let result: { ok?: boolean; issues?: string[]; formats?: string[]; hasPdf?: boolean; fileCount?: number; error?: string } = {};
+    try {
+      const res = await fetch('/api/listings/scan-file', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path }),
+      });
+      result = await res.json().catch(() => ({}));
+      if (!res.ok && !result.issues) result = { ok: false, issues: [result.error || 'We couldn’t check this file. Please try again.'] };
+    } catch {
+      result = { ok: false, issues: ['We couldn’t check this file. Please try again.'] };
+    }
+    if (result.ok) {
+      setFiles(prev =>
+        prev.map(f =>
+          f.id === itemId
+            ? { ...f, scan: { state: 'ok', formats: result.formats ?? [], hasPdf: !!result.hasPdf, fileCount: result.fileCount ?? 0 } }
+            : f
+        )
+      );
+      if (result.formats?.length) onFormatsDetected?.(result.formats);
+    } else {
+      // The server already deleted it; drop it from the list and say why.
+      setFiles(prev => prev.filter(f => f.id !== itemId));
+      setRejected(prev => [...prev, { name, issues: result.issues ?? ['This file didn’t pass the safety check.'] }]);
+    }
+  };
 
   const updateFiles = (newFiles: FileItem[]) => {
     setFiles(newFiles);
@@ -85,12 +165,11 @@ export function DigitalFileUpload({
       return;
     }
 
-    // Validate all files - only PDFs allowed
+    // PDFs, and .zip files (checked for safety right after upload)
+    setRejected([]);
     for (const file of selectedFiles) {
-      // Check file type - must be PDF
-      const isPDF = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-      if (!isPDF) {
-        alert(`${file.name} is not a PDF file. Only PDF files are allowed.`);
+      if (!isPdfFile(file) && !isZip(file.name)) {
+        alert(`${file.name} isn’t a PDF or .zip file. Upload PDFs, or put other files (like embroidery formats) in a .zip.`);
         return;
       }
 
@@ -145,6 +224,7 @@ export function DigitalFileUpload({
           };
           return updated;
         });
+        if (isZip(item.fileName)) await checkZip(item.id, storagePath, item.fileName);
       } catch (error) {
         console.error('Error uploading file:', error);
         // Remove failed item and show error
@@ -267,7 +347,7 @@ export function DigitalFileUpload({
         ref={fileInputRef}
         type="file"
         multiple
-        accept=".pdf,application/pdf"
+        accept=".pdf,application/pdf,.zip,application/zip"
         onChange={handleFileSelect}
         className="hidden"
         disabled={uploading || files.length >= maxFiles}
@@ -284,11 +364,27 @@ export function DigitalFileUpload({
                 {getFileIcon(item.fileName)}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{item.fileName}</p>
-                  {item.fileSize && (
+                  {item.fileSize && !item.scan && (
                     <p className="text-xs text-muted-foreground">{formatFileSize(item.fileSize)}</p>
                   )}
+                  {item.scan?.state === 'checking' && (
+                    <p className="text-xs text-muted-foreground">Checking the zip for safety…</p>
+                  )}
+                  {item.scan?.state === 'ok' && (
+                    <p className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+                      <ShieldCheck className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+                      <span className="truncate">
+                        Checked · {item.scan.fileCount} {item.scan.fileCount === 1 ? 'file' : 'files'}
+                        {item.scan.formats.length ? ` · ${item.scan.formats.map(formatLabel).join(', ')}` : ''}
+                        {item.scan.hasPdf ? ' · PDF' : ''}
+                      </span>
+                    </p>
+                  )}
+                  {item.scan?.state === 'unchecked' && (
+                    <p className="text-xs text-red-600">Not checked yet. Remove it and upload it again.</p>
+                  )}
                 </div>
-                {item.uploading && (
+                {(item.uploading || item.scan?.state === 'checking') && (
                   <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                 )}
               </div>
@@ -297,7 +393,7 @@ export function DigitalFileUpload({
                 variant="ghost"
                 size="sm"
                 onClick={() => handleRemove(item.id, item.url)}
-                disabled={item.uploading}
+                disabled={item.uploading || item.scan?.state === 'checking'}
                 className="text-red-600 hover:text-red-700 hover:bg-red-50"
               >
                 <X className="h-4 w-4" />
@@ -312,16 +408,40 @@ export function DigitalFileUpload({
         >
           <File className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
           <p className="text-sm text-muted-foreground mb-2">
-            Click to upload PDF files or drag and drop
+            {embroidery ? 'Click to upload your design .zip' : 'Click to upload your pattern files'}
           </p>
           <p className="text-xs text-muted-foreground">
-            PDF files only, up to {maxFileSizeMB}MB each
+            {embroidery
+              ? 'A .zip with your machine formats (PES, DST, JEF…) and any PDF instructions or color chart'
+              : 'PDFs, or a .zip if you have several files'}
+            , up to {maxFileSizeMB} MB each
           </p>
-          <p className="text-xs text-red-500 font-medium mt-1">At least one PDF file is required</p>
+          <p className="text-xs text-red-500 font-medium mt-1">At least one file is required</p>
           <p className="text-xs text-muted-foreground mt-1">
             These files will be available for download after purchase
           </p>
         </div>
+      )}
+
+      {rejected.map((r, i) => (
+        <div key={i} className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+          <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="font-medium">“{r.name}” wasn’t added</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs">
+              {r.issues.slice(0, 5).map((issue, j) => (
+                <li key={j}>{issue}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))}
+
+      {files.some(f => isZip(f.url || f.fileName)) && (
+        <p className="text-xs text-muted-foreground">
+          Every .zip is checked before it can be listed: only embroidery formats, PDFs, images and text files are
+          allowed inside, and nothing that can run on a computer. Zip files aren’t watermarked the way PDFs are.
+        </p>
       )}
 
       {files.length > 0 && files.length < maxFiles && (

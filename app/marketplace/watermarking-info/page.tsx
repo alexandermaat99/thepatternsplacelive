@@ -83,6 +83,25 @@ export default function WatermarkingInfoPage() {
             </ul>
           </div>
 
+          <div>
+            <h2 className="text-lg font-semibold mb-3">.zip Files and Embroidery Designs</h2>
+            <p className="text-muted-foreground mb-4">
+              You can also upload .zip files, for example machine embroidery designs in several formats (PES, DST,
+              JEF and more) or a pattern with many files.
+            </p>
+            <ul className="list-disc list-inside space-y-2 text-muted-foreground">
+              <li>
+                Every .zip is checked before it can be listed: only embroidery formats, PDFs, images and text files are
+                allowed inside, and nothing that can run on a computer
+              </li>
+              <li>Zips can&apos;t be watermarked, so they&apos;re delivered exactly as you uploaded them</li>
+              <li>
+                Buyers get a download link by email (zips can be too big to attach) and can download again anytime
+                from My Purchases
+              </li>
+            </ul>
+          </div>
+
           <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
             <h3 className="font-semibold mb-2">Important Notes</h3>
             <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">

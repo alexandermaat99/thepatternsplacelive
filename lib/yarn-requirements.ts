@@ -4,19 +4,22 @@
  * Stored on products.yarn_requirements (jsonb, optional). Information only:
  * we don't sell yarn, so nothing is matched to inventory.
  */
-export type Craft = 'sewing' | 'knitting' | 'crochet';
+export type Craft = 'sewing' | 'knitting' | 'crochet' | 'embroidery';
 
 export const CRAFT_LABELS: Record<Craft, string> = {
   sewing: 'Sewing',
   knitting: 'Knitting',
   crochet: 'Crochet',
+  embroidery: 'Embroidery',
 };
 
 export function normalizeCraft(raw: unknown): Craft {
-  return raw === 'knitting' || raw === 'crochet' ? raw : 'sewing';
+  return raw === 'knitting' || raw === 'crochet' || raw === 'embroidery' ? raw : 'sewing';
 }
 
 export const usesYarn = (craft: Craft) => craft === 'knitting' || craft === 'crochet';
+/** Sewing patterns list fabric; embroidery designs list stitch details instead. */
+export const usesFabric = (craft: Craft) => craft === 'sewing';
 
 /** Craft Yarn Council standard weights, thinnest first. */
 export type YarnWeight =
