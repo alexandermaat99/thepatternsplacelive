@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { BRAND } from './brand-colors';
 import { COMPANY_INFO } from './company-info';
 import { escapeHtml, previewText, productPageUrl, PURCHASES_URL } from './email-format';
 
@@ -16,7 +17,15 @@ interface ProductDeliveryEmailData {
     content: Buffer;
     contentType: string;
   }>;
+  /** Files sent as links instead of attachments (.zip, e.g. embroidery designs) */
+  downloadLinks?: { name: string; url: string }[];
+  linkDays?: number;
+  /** 'embroidery' adds a short how-to for getting the files onto a machine */
+  craft?: string;
 }
+
+const EMBROIDERY_HOW_TO =
+  'Unzip the file on a computer, open the folder for your machine’s format (PES for Brother and Baby Lock, JEF for Janome, VP3 for Husqvarna and Pfaff, DST for most others), and copy that file to your machine by USB or your machine’s app.';
 
 /**
  * Sends an email to the customer with their purchased product files
@@ -41,6 +50,8 @@ export async function sendProductDeliveryEmail(
     console.log('Recipient:', data.customerEmail);
     console.log('Product:', data.productTitle);
     console.log('Attachments:', data.attachments.length, 'file(s)');
+    const links = data.downloadLinks ?? [];
+    const linkDays = data.linkDays ?? 14;
 
     const fromEmail = process.env.RESEND_FROM_EMAIL || 'noreply@thepatternsplace.com';
     const fromName = process.env.RESEND_FROM_NAME || COMPANY_INFO.name;
@@ -48,9 +59,9 @@ export async function sendProductDeliveryEmail(
     // Logo URL - use absolute URL for email clients (PNG works better than SVG in email)
     // Note: Many email clients block images by default, but users can enable them
     const logoUrl = `${COMPANY_INFO.urls.website}/icons/apple-touch-icon.png`;
-    const brandColor = '#E8A598';
-    const brandColorLight = '#E8A598';
-    const brandColorDark = '#d99184';
+    const brandColor = BRAND.fill;
+    const brandColorLight = BRAND.fill;
+    const brandColorDark = BRAND.ink;
 
     const description = data.productDescription ? previewText(data.productDescription) : null;
     const productUrl = data.productId ? productPageUrl(data.productId) : null;
@@ -83,7 +94,13 @@ export async function sendProductDeliveryEmail(
               </p>
               
               <p style="margin: 0 0 30px 0; font-size: 16px; color: #555; line-height: 1.6;">
-                Your purchase has been completed successfully! You can find your digital product files attached to this email.
+                Your purchase has been completed successfully! ${
+                  data.attachments.length && links.length
+                    ? 'Your PDF files are attached, and your other files are ready to download below.'
+                    : links.length
+                      ? 'Your files are ready to download below.'
+                      : 'You can find your digital product files attached to this email.'
+                }
               </p>
               
               <!-- Product Info Card -->
@@ -95,14 +112,26 @@ export async function sendProductDeliveryEmail(
               </div>
               
               <!-- Files Notice -->
+              ${links.length ? `
+              <div style="background: ${BRAND.soft}; border: 2px solid ${BRAND.line}; padding: 20px; border-radius: 8px; margin: 30px 0;">
+                <p style="margin: 0 0 12px 0; color: #333; font-size: 15px; font-weight: 600;">Download your files</p>
+                ${links
+                  .map(
+                    l => `<p style="margin: 0 0 10px 0;"><a href="${l.url}" style="display: inline-block; background: ${BRAND.ink}; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none; padding: 10px 18px; border-radius: 999px;">Download ${escapeHtml(l.name)}</a></p>`
+                  )
+                  .join('')}
+                <p style="margin: 0; color: #666; font-size: 13px; line-height: 1.5;">${links.length === 1 ? 'This link works' : 'These links work'} for ${linkDays} days. After that, download anytime from <a href="${PURCHASES_URL}" style="color: ${brandColorDark};">your purchases</a>.</p>
+                ${data.craft === 'embroidery' ? `<p style="margin: 12px 0 0 0; color: #555; font-size: 13px; line-height: 1.5;"><strong>Getting it onto your machine:</strong> ${EMBROIDERY_HOW_TO}</p>` : ''}
+              </div>` : ''}
+              ${data.attachments.length ? `
               <div style="background: linear-gradient(135deg, ${brandColorLight}20 0%, ${brandColorLight}10 100%); border: 2px solid ${brandColorLight}40; padding: 20px; border-radius: 8px; margin: 30px 0;">
                 <p style="margin: 0 0 8px 0; color: #333; font-size: 15px; font-weight: 600;">
-                  📎 Your files are attached to this email.
+                  📎 Your ${links.length ? 'PDF ' : ''}files are attached to this email.
                 </p>
                 <p style="margin: 0; color: #666; font-size: 13px; line-height: 1.5;">
-                  <small>Note: Your email address is embedded in the files to protect the seller's intellectual property.</small>
+                  <small>Note: Your email address is embedded in the PDFs to protect the seller's intellectual property.</small>
                 </p>
-              </div>
+              </div>` : ''}
               
               <!-- Licensing Notice -->
               <div style="background: #fff9f5; border: 2px solid ${brandColorLight}50; padding: 20px; border-radius: 8px; margin: 30px 0; border-left: 4px solid ${brandColor};">
@@ -163,14 +192,13 @@ Thank You for Your Purchase!
 
 Hello${data.customerName ? ` ${data.customerName}` : ''},
 
-Your purchase has been completed successfully! You can find your digital product files attached to this email.
+Your purchase has been completed successfully!${data.attachments.length ? ' Your PDF files are attached to this email.' : ''}
 
 Product: ${data.productTitle}
 ${productUrl ? `${productUrl}\n` : ''}${data.sellerName ? `Sold by: ${data.sellerName}\n` : ''}
 Order ID: ${data.orderId}
 
-Your files are attached to this email. Note: Your email address is embedded in the files to protect the seller's intellectual property.
-
+${links.length ? `Download your files (links work for ${linkDays} days):\n${links.map(l => `${l.name}: ${l.url}`).join('\n')}\n${data.craft === 'embroidery' ? `\nGetting it onto your machine: ${EMBROIDERY_HOW_TO}\n` : ''}\n` : ''}${data.attachments.length ? "Your email address is embedded in the PDFs to protect the seller's intellectual property.\n" : ''}
 LICENSE & USAGE TERMS:
 You are the only person authorized to use this pattern. Creating patterns requires significant time, skill, and effort from the designer. This pattern is licensed for your personal use only. Please respect the designer's hard work by not sharing, distributing, or reselling this pattern.
 
@@ -229,6 +257,8 @@ interface SellerSaleNotificationData {
   netAmount: number;
   buyerName?: string;
   buyerEmail?: string;
+  /** e.g. "SPRING20 (−$2.00)" when the buyer used one of the designer's codes */
+  discountNote?: string;
 }
 
 /**
@@ -257,9 +287,9 @@ export async function sendSellerSaleNotificationEmail(
     const fromName = process.env.RESEND_FROM_NAME || COMPANY_INFO.name;
 
     const logoUrl = `${COMPANY_INFO.urls.website}/icons/apple-touch-icon.png`;
-    const brandColor = '#E8A598';
-    const brandColorLight = '#E8A598';
-    const brandColorDark = '#d99184';
+    const brandColor = BRAND.fill;
+    const brandColorLight = BRAND.fill;
+    const brandColorDark = BRAND.ink;
 
     // Format currency amounts
     const formatCurrency = (amount: number) => {
@@ -316,8 +346,12 @@ export async function sendSellerSaleNotificationEmail(
                     <td style="padding: 8px 0; color: #666; font-size: 14px;">Sale Amount:</td>
                     <td style="padding: 8px 0; text-align: right; color: #333; font-size: 14px; font-weight: 600;">${formatCurrency(data.saleAmount)}</td>
                   </tr>
-                  <tr>
-                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Platform Fee:</td>
+                  ${data.discountNote ? `<tr>
+                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Your discount code:</td>
+                    <td style="padding: 8px 0; text-align: right; color: #666; font-size: 14px;">${escapeHtml(data.discountNote)}</td>
+                  </tr>
+                  ` : ''}<tr>
+                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Fees:</td>
                     <td style="padding: 8px 0; text-align: right; color: #666; font-size: 14px;">-${formatCurrency(data.platformFee)}</td>
                   </tr>
                   <tr style="border-top: 2px solid ${brandColorLight}40; margin-top: 8px;">
@@ -395,7 +429,7 @@ Order ID: ${data.orderId}
 
 Sale Breakdown:
 Sale Amount: ${formatCurrency(data.saleAmount)}
-Platform Fee: -${formatCurrency(data.platformFee)}
+${data.discountNote ? `Discount code: ${data.discountNote}\n` : ''}Fees: -${formatCurrency(data.platformFee)}
 Your Earnings: ${formatCurrency(data.netAmount)}
 
 ${data.buyerName || data.buyerEmail ? `Buyer Information:\n${data.buyerName ? `Name: ${data.buyerName}\n` : ''}${data.buyerEmail ? `Email: ${data.buyerEmail}\n` : ''}` : ''}

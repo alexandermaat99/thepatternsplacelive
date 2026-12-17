@@ -1603,7 +1603,7 @@ export function FabricInventory({
                           size="sm"
                           className={
                             sellPriceMode === 'per_yard'
-                              ? 'bg-rose-400 text-white border-rose-400 hover:bg-rose-500 hover:text-white'
+                              ? 'bg-brand text-white border-brand hover:bg-brand-hover hover:text-white'
                               : undefined
                           }
                           onClick={() => {
@@ -1627,7 +1627,7 @@ export function FabricInventory({
                           size="sm"
                           className={
                             sellPriceMode === 'total'
-                              ? 'bg-rose-400 text-white border-rose-400 hover:bg-rose-500 hover:text-white'
+                              ? 'bg-brand text-white border-brand hover:bg-brand-hover hover:text-white'
                               : undefined
                           }
                           onClick={() => {
@@ -1739,7 +1739,7 @@ export function FabricInventory({
                         size="sm"
                         className={
                           customItemPriceMode === 'per_yard'
-                            ? 'bg-rose-400 text-white border-rose-400 hover:bg-rose-500 hover:text-white'
+                            ? 'bg-brand text-white border-brand hover:bg-brand-hover hover:text-white'
                             : undefined
                         }
                         onClick={() => {
@@ -1765,7 +1765,7 @@ export function FabricInventory({
                         size="sm"
                         className={
                           customItemPriceMode === 'total'
-                            ? 'bg-rose-400 text-white border-rose-400 hover:bg-rose-500 hover:text-white'
+                            ? 'bg-brand text-white border-brand hover:bg-brand-hover hover:text-white'
                             : undefined
                         }
                         onClick={() => {
@@ -1851,7 +1851,7 @@ export function FabricInventory({
                 <div className="rounded-lg border bg-muted/20 p-3 space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="text-sm font-semibold">Transaction items</div>
-                    <div className="text-sm font-semibold text-rose-500">
+                    <div className="text-sm font-semibold text-brand-ink">
                       {`$${transactionTotal.toFixed(2)}`}
                     </div>
                   </div>
@@ -2011,7 +2011,7 @@ export function FabricInventory({
                       size="sm"
                       className={
                         selectedPayment === 'venmo'
-                          ? 'flex-1 bg-rose-400 text-white border-rose-400 hover:bg-rose-500 hover:text-white'
+                          ? 'flex-1 bg-brand text-white border-brand hover:bg-brand-hover hover:text-white'
                           : 'flex-1'
                       }
                       onClick={() => setSelectedPayment('venmo')}
@@ -2025,7 +2025,7 @@ export function FabricInventory({
                       size="sm"
                       className={
                         selectedPayment === 'stripe'
-                          ? 'flex-1 bg-rose-400 text-white border-rose-400 hover:bg-rose-500 hover:text-white'
+                          ? 'flex-1 bg-brand text-white border-brand hover:bg-brand-hover hover:text-white'
                           : 'flex-1'
                       }
                       onClick={() => setSelectedPayment('stripe')}
@@ -2039,7 +2039,7 @@ export function FabricInventory({
                       size="sm"
                       className={
                         selectedPayment === 'cash'
-                          ? 'flex-1 bg-rose-400 text-white border-rose-400 hover:bg-rose-500 hover:text-white'
+                          ? 'flex-1 bg-brand text-white border-brand hover:bg-brand-hover hover:text-white'
                           : 'flex-1'
                       }
                       onClick={() => setSelectedPayment('cash')}
@@ -2051,7 +2051,7 @@ export function FabricInventory({
 
                   {selectedPayment === 'venmo' && (
                     <div className="space-y-2">
-                      <div className="text-lg font-bold text-center text-rose-400">
+                      <div className="text-lg font-bold text-center text-brand-ink">
                         {`Total: $${transactionTotal.toFixed(2)}`}
                       </div>
                       <div className="flex items-center justify-center">
@@ -2064,7 +2064,7 @@ export function FabricInventory({
 
                   {selectedPayment === 'stripe' && (
                     <div className="space-y-2">
-                      <div className="text-lg font-bold text-center text-rose-400">
+                      <div className="text-lg font-bold text-center text-brand-ink">
                         {`Total: $${transactionTotal.toFixed(2)}`}
                       </div>
                       <div className="text-sm text-muted-foreground text-center">
@@ -2074,7 +2074,7 @@ export function FabricInventory({
                   )}
 
                   {selectedPayment === 'cash' && (
-                    <div className="text-lg font-bold text-center text-rose-400">
+                    <div className="text-lg font-bold text-center text-brand-ink">
                       {`Total: $${transactionTotal.toFixed(2)}`}
                     </div>
                   )}
@@ -2114,7 +2114,7 @@ export function FabricInventory({
                       disabled={selling || !selectedPayment}
                       title={!selectedPayment ? 'Select a payment option first' : undefined}
                       size="lg"
-                      className="w-full bg-rose-400 text-white border-rose-400 hover:bg-rose-500 hover:text-white"
+                      className="w-full bg-brand text-white border-brand hover:bg-brand-hover hover:text-white"
                       variant="outline"
                     >
                       {selling ? 'Completing...' : 'Payment complete'}
@@ -2207,7 +2207,7 @@ export function FabricInventory({
                   <Button
                     type="button"
                     variant="outline"
-                    className="mt-3 w-full bg-rose-400 text-white border-rose-400 hover:bg-rose-500 hover:text-white hover:border-rose-500"
+                    className="mt-3 w-full bg-brand text-white border-brand hover:bg-brand-hover hover:text-white hover:border-rose-500"
                     onClick={() => {
                       const representative =
                         selectedFabricGroup.bolts.find(

@@ -208,7 +208,7 @@ export function DiscountCodeManager({
                 </div>
               </div>
 
-              {error && <p className="text-sm text-rose-500">{error}</p>}
+              {error && <p className="text-sm text-red-600">{error}</p>}
               <p className="text-xs text-muted-foreground">
                 Patterns never go below $1.00 with a code. Codes can&apos;t be combined with each other.
               </p>

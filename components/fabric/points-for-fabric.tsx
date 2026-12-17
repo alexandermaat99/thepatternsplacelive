@@ -12,9 +12,9 @@ export async function PointsForFabric({ variant }: { variant: 'home' | 'fabric' 
   const cap = points.maxPercentOfFabric < 100;
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border bg-gradient-to-br from-rose-50 via-background to-background p-5 sm:flex-row sm:items-center sm:p-6 dark:from-rose-950/30">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-900/40">
-        <Award className="h-5 w-5 text-rose-500" />
+    <div className="flex flex-col gap-4 rounded-2xl border bg-gradient-to-br from-brand-soft via-background to-background p-5 sm:flex-row sm:items-center sm:p-6 dark:from-rose-950/30">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-soft dark:bg-rose-900/40">
+        <Award className="h-5 w-5 text-brand-ink" />
       </div>
       <div className="flex-1 space-y-1">
         <p className="font-semibold">Turn your pattern points into fabric</p>

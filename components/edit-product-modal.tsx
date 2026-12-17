@@ -1,6 +1,14 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { EmbroideryDetailsInput } from '@/components/marketplace/embroidery-details-input';
+import {
+  emptyEmbroideryDetails,
+  normalizeEmbroideryDetails,
+  sortFormats,
+  type EmbroideryDetails,
+} from '@/lib/embroidery';
+import { UpdateNoticeStep } from '@/components/marketplace/update-notice-step';
 import { LISTING_COPY } from '@/lib/listing-copy';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +35,7 @@ import {
 import {
   normalizeCraft,
   normalizeYarnRequirements,
+  usesFabric,
   usesYarn,
   type Craft,
   type YarnRequirements,
@@ -77,6 +86,8 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
   const { user, canSell, loading: authLoading } = useAuth();
   const { showToast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  // After saving new files: offer to email the people who bought it.
+  const [updateNoticeBuyers, setUpdateNoticeBuyers] = useState(0);
   const [showFeesModal, setShowFeesModal] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -123,6 +134,9 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
   const [sewnSample, setSewnSample] = useState(false);
   const [craft, setCraft] = useState<Craft>('sewing');
   const [yarnRequirements, setYarnRequirements] = useState<YarnRequirements | null>(null);
+  const [embroideryDetails, setEmbroideryDetails] = useState<EmbroideryDetails>(emptyEmbroideryDetails);
+  const [detectedFormats, setDetectedFormats] = useState<string[]>([]);
+  const [filesBusy, setFilesBusy] = useState(false);
   const [aiImageFlags, setAiImageFlags] = useState<AiImageFlag[]>([]);
 
   // Scroll to error field when fieldErrors change
@@ -187,6 +201,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
           setSewnSample(!!(product as any).sewn_sample);
           setCraft(normalizeCraft((product as any).craft));
           setYarnRequirements(normalizeYarnRequirements((product as any).yarn_requirements));
+          setEmbroideryDetails(normalizeEmbroideryDetails((product as { embroidery_details?: unknown }).embroidery_details) ?? emptyEmbroideryDetails());
           setFormData({
             title: product.title,
             description: product.description,
@@ -207,6 +222,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
           setSewnSample(!!(product as any).sewn_sample);
           setCraft(normalizeCraft((product as any).craft));
           setYarnRequirements(normalizeYarnRequirements((product as any).yarn_requirements));
+          setEmbroideryDetails(normalizeEmbroideryDetails((product as { embroidery_details?: unknown }).embroidery_details) ?? emptyEmbroideryDetails());
           setFormData({
             title: product.title,
             description: product.description,
@@ -301,7 +317,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
 
     // Validate files
     if (!formData.files || formData.files.length === 0) {
-      errors.files = 'Please upload at least one PDF file';
+      errors.files = 'Please upload at least one file';
     }
 
     // Drafts and hidden listings only need a title; the rest is required
@@ -333,6 +349,11 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
       if (!validateForm()) {
         setIsLoading(false);
         showToast('Please fix the errors in the form', 'error');
+        return;
+      }
+
+      if (filesBusy) {
+        showToast('Wait for your files to finish uploading and checking.', 'error');
         return;
       }
 
@@ -396,7 +417,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
 
       // Additional validation (should already be caught by validateForm, but double-check)
       if (formData.is_active && (!formData.files || formData.files.length === 0)) {
-        setFieldErrors({ files: 'Please upload at least one PDF file for your product' });
+        setFieldErrors({ files: 'Please upload at least one file for your product' });
         setIsLoading(false);
         return;
       }
@@ -526,14 +547,16 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
         updated_at: new Date().toISOString(),
         // Only send once the column exists (sql/add-fabric-requirements.sql)
         ...('fabric_requirements' in (product as any) && {
-          fabric_requirements: usesYarn(craft)
-            ? null
-            : normalizeFabricRequirements(fabricRequirements),
+          fabric_requirements: usesFabric(craft) ? normalizeFabricRequirements(fabricRequirements) : null,
         }),
         // Only send once the columns exist (sql/add-craft-and-yarn-requirements.sql)
         ...('craft' in (product as any) && { craft }),
         ...('yarn_requirements' in (product as any) && {
           yarn_requirements: usesYarn(craft) ? normalizeYarnRequirements(yarnRequirements) : null,
+        }),
+        // Only send once the column exists (sql/add-embroidery-files.sql)
+        ...('embroidery_details' in (product as object) && {
+          embroidery_details: craft === 'embroidery' ? normalizeEmbroideryDetails(embroideryDetails) : null,
         }),
         // Only send once the column exists (sql/add-trust-and-fabric-points.sql)
         ...('sewn_sample' in (product as any) && { sewn_sample: sewnSample }),
@@ -657,6 +680,24 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
         }).catch(() => {});
       }
 
+      // New pattern files on a pattern people bought: offer to tell them.
+      const originalFiles = ((product as { files?: string[] | null }).files ?? []) as string[];
+      const filesChanged =
+        formData.files.length > 0 &&
+        (formData.files.length !== originalFiles.length ||
+          formData.files.some((f, i) => f !== originalFiles[i]));
+      if (filesChanged) {
+        const buyers = await fetch(`/api/listings/update-notice?productId=${product.id}`)
+          .then(r => (r.ok ? r.json() : { buyers: 0 }))
+          .then(d => Number(d.buyers) || 0)
+          .catch(() => 0);
+        if (buyers > 0) {
+          setIsLoading(false);
+          setUpdateNoticeBuyers(buyers);
+          return; // the modal shows the "let your buyers know?" step next
+        }
+      }
+
       // Success - close modal first, then refresh
       setIsLoading(false);
       onClose();
@@ -700,6 +741,17 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
             <DialogTitle>Edit Product</DialogTitle>
           </DialogHeader>
 
+          {updateNoticeBuyers > 0 ? (
+            <UpdateNoticeStep
+              productId={product.id}
+              buyers={updateNoticeBuyers}
+              onDone={() => {
+                setUpdateNoticeBuyers(0);
+                onClose();
+                router.refresh();
+              }}
+            />
+          ) : (
           <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
             {error && (
               <div className="p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-md">
@@ -851,7 +903,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
                     setFormData({ ...formData, details: newText.substring(0, 10000) });
                   }
                 }}
-                placeholder={LISTING_COPY.details.placeholder}
+                placeholder={craft === 'embroidery' ? LISTING_COPY.details.embroideryPlaceholder : LISTING_COPY.details.placeholder}
                 rows={4}
                 maxLength={10000}
                 className="resize-y min-h-[120px] max-h-[300px] overflow-y-auto"
@@ -1065,7 +1117,13 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
 
               {'craft' in (product as any) && <CraftPicker value={craft} onChange={setCraft} />}
 
-              {usesYarn(craft) ? (
+              {craft === 'embroidery' ? (
+                <EmbroideryDetailsInput
+                  value={embroideryDetails}
+                  onChange={setEmbroideryDetails}
+                  detectedFormats={detectedFormats}
+                />
+              ) : usesYarn(craft) ? (
                 <YarnRequirementsInput
                   craft={craft}
                   value={yarnRequirements}
@@ -1114,7 +1172,12 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
                     }}
                     userId={user.id}
                     maxFiles={10}
-                    maxFileSizeMB={100}
+                    craft={craft}
+                    onBusyChange={setFilesBusy}
+                    onFormatsDetected={found => {
+                      setDetectedFormats(prev => sortFormats([...prev, ...found]));
+                      setEmbroideryDetails(prev => ({ ...prev, formats: sortFormats([...prev.formats, ...found]) }));
+                    }}
                   />
                   {fieldErrors.files && (
                     <p className="text-sm text-red-600 dark:text-red-400 mt-1">
@@ -1172,6 +1235,7 @@ export function EditProductModal({ product, isOpen, onClose }: EditProductModalP
               </div>
             </DialogFooter>
           </form>
+          )}
         </DialogContent>
       </Dialog>
 

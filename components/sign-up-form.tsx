@@ -329,7 +329,7 @@ export function SignUpForm({ className, ...props }: React.ComponentPropsWithoutR
                 {isLoading ? 'Creating an account...' : 'Sign up'}
               </Button>
               <div className="flex justify-center pt-2">
-                <Badge className="bg-brand text-white border-0">
+                <Badge className="bg-brand-soft text-brand-deep border border-brand-line hover:bg-brand-soft">
                   <Award className="h-3 w-3 mr-1" />
                   Get 20 Pattern Points when you sign up!
                 </Badge>

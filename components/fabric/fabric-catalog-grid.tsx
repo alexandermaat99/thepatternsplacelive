@@ -91,7 +91,7 @@ export function FabricCatalogGrid({ rows }: { rows: FabricCatalogRow[] }) {
                       className="absolute inset-0 z-10 bg-rose-950/15 pointer-events-none"
                       aria-hidden
                     />
-                    <span className="absolute left-2 top-2 z-20 rounded-md bg-brand px-3.5 py-2 text-base font-semibold text-white shadow-md">
+                    <span className="absolute left-2 top-2 z-20 rounded-md bg-brand-soft text-brand-deep border border-brand-line px-3.5 py-2 text-base font-semibold shadow-md">
                       Sold out
                     </span>
                   </>
@@ -118,7 +118,7 @@ export function FabricCatalogGrid({ rows }: { rows: FabricCatalogRow[] }) {
                   <dt className="text-muted-foreground">Price / yd</dt>
                   <dd className="font-medium tabular-nums">{formatPrice(row.sell_price)}</dd>
                   <dt className="text-muted-foreground">Yards left</dt>
-                  <dd className={cn('tabular-nums', soldOut && 'font-semibold text-rose-500')}>
+                  <dd className={cn('tabular-nums', soldOut && 'font-semibold text-brand-ink')}>
                     {soldOut ? 'Sold out' : formatYards(row.current_quantity)}
                   </dd>
                 </dl>

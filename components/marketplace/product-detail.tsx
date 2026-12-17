@@ -1,6 +1,8 @@
 'use client';
 
 import { FoundingDesignerBadge } from '@/components/marketplace/founding-designer-badge';
+import { EmbroideryDetailsDisplay } from '@/components/marketplace/embroidery-details-display';
+import { normalizeEmbroideryDetails } from '@/lib/embroidery';
 import { FabricRequirementsDisplay } from '@/components/marketplace/fabric-requirements-display';
 import { normalizeFabricRequirements } from '@/lib/fabric-requirements';
 import { YarnRequirementsDisplay } from '@/components/marketplace/yarn-requirements-display';
@@ -47,6 +49,7 @@ interface Product {
   details?: string | null;
   fabric_requirements?: unknown;
   craft?: string | null;
+  embroidery_details?: unknown;
   yarn_requirements?: unknown;
   price: number;
   currency: string;
@@ -74,12 +77,15 @@ interface ProductDetailProps {
   product: Product;
   /** In-stock fabrics for "Buy fabric for this pattern" (server-loaded). */
   fabricOptions?: OrderableFabric[];
+  /** Hidden or draft listing (seen by its designer, an admin or a past buyer): no buying. */
+  unavailable?: boolean;
 }
 
-export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
+export function ProductDetail({ product, fabricOptions, unavailable = false }: ProductDetailProps) {
   const fabricRequirements = normalizeFabricRequirements(product.fabric_requirements);
   const craft = normalizeCraft(product.craft);
   const yarnRequirements = normalizeYarnRequirements(product.yarn_requirements);
+  const embroideryDetails = craft === 'embroidery' ? normalizeEmbroideryDetails(product.embroidery_details) : null;
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
@@ -429,7 +435,7 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Product
               </Button>
-            ) : isFree ? (
+            ) : unavailable ? null : isFree ? (
               <Button
                 onClick={handleFreeDownload}
                 className="w-full bg-green-600 hover:bg-green-700"
@@ -519,6 +525,11 @@ export function ProductDetail({ product, fabricOptions }: ProductDetailProps) {
             </div>
           )}
           {/* Yarn needed (knitting and crochet patterns) */}
+          {embroideryDetails && (
+            <div className="border-t pt-4">
+              <EmbroideryDetailsDisplay details={embroideryDetails} />
+            </div>
+          )}
           {yarnRequirements && (
             <div className="border-t pt-4">
               <YarnRequirementsDisplay requirements={yarnRequirements} craft={craft} />

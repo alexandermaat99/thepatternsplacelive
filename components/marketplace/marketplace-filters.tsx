@@ -401,7 +401,7 @@ export function MarketplaceFilters({
                         onClick={() => handleCategoryToggle(category.slug)}
                         className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                           isSelected
-                            ? 'bg-brand text-white border-2 border-brand hover:bg-brand-hover'
+                            ? 'bg-brand-soft text-brand-deep border-2 border-brand-line hover:border-brand'
                             : 'bg-background border-2 border-muted-foreground/30 text-foreground hover:border-brand hover:text-brand-ink hover:bg-brand-soft'
                         }`}
                       >

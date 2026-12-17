@@ -123,9 +123,9 @@ export function CheckoutAuthModal({
             <DialogTitle className="text-2xl text-center">Sign in to Checkout</DialogTitle>
             <DialogDescription className="text-base pt-2">
               Sign in to your account to keep track of your{' '}
-              <span className="font-bold text-rose-300">patterns</span>,
-              <span className="font-bold text-rose-300"> leave reviews</span>, and collect{' '}
-              <span className="font-bold text-rose-300">pattern points</span>!
+              <span className="font-bold text-brand-ink">patterns</span>,
+              <span className="font-bold text-brand-ink"> leave reviews</span>, and collect{' '}
+              <span className="font-bold text-brand-ink">pattern points</span>!
             </DialogDescription>
           </DialogHeader>
 

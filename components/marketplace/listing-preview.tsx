@@ -1,6 +1,8 @@
 'use client';
 
 import { Eye } from 'lucide-react';
+import { EmbroideryDetailsDisplay } from '@/components/marketplace/embroidery-details-display';
+import { normalizeEmbroideryDetails, type EmbroideryDetails } from '@/lib/embroidery';
 import { ProductCard } from '@/components/marketplace/product-card';
 import { FabricRequirementsDisplay } from '@/components/marketplace/fabric-requirements-display';
 import { normalizeFabricRequirements, type FabricRequirements } from '@/lib/fabric-requirements';
@@ -30,6 +32,7 @@ export function ListingPreview({
   fabricRequirements,
   craft = 'sewing',
   yarnRequirements = null,
+  embroideryDetails = null,
   sewnSample = false,
 }: {
   title: string;
@@ -43,6 +46,7 @@ export function ListingPreview({
   fabricRequirements: FabricRequirements | null;
   craft?: Craft;
   yarnRequirements?: YarnRequirements | null;
+  embroideryDetails?: EmbroideryDetails | null;
   sewnSample?: boolean;
 }) {
   const priceNumber = isFree ? 0 : parseFloat(price) || 0;
@@ -51,7 +55,9 @@ export function ListingPreview({
     .map(c => c.trim())
     .filter(Boolean);
   const yarnBased = usesYarn(craft);
-  const requirements = yarnBased ? null : normalizeFabricRequirements(fabricRequirements);
+  const isEmbroidery = craft === 'embroidery';
+  const requirements = yarnBased || isEmbroidery ? null : normalizeFabricRequirements(fabricRequirements);
+  const embroidery = isEmbroidery ? normalizeEmbroideryDetails(embroideryDetails) : null;
   const yarn = yarnBased ? normalizeYarnRequirements(yarnRequirements) : null;
 
   const product = {
@@ -96,7 +102,13 @@ export function ListingPreview({
         <p className="text-muted-foreground whitespace-pre-line line-clamp-6">
           {description.trim() || 'Your description will appear here.'}
         </p>
-        {requirements ? (
+        {embroidery ? (
+          <EmbroideryDetailsDisplay details={embroidery} />
+        ) : isEmbroidery ? (
+          <p className="text-xs text-muted-foreground">
+            Tip: add the formats and design sizes so buyers know it fits their machine and hoop.
+          </p>
+        ) : requirements ? (
           <FabricRequirementsDisplay requirements={requirements} />
         ) : yarn ? (
           <YarnRequirementsDisplay requirements={yarn} craft={craft} />

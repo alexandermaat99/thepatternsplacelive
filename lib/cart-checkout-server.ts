@@ -136,6 +136,7 @@ type CompletedOrder = {
   platform_fee: number;
   net_amount: number;
   currency: string;
+  discount_amount?: number | null;
 };
 
 /**
@@ -176,7 +177,7 @@ export async function handleCartCheckoutCompleted(session: Stripe.Checkout.Sessi
       })
       .eq('id', row.id)
       .eq('status', 'pending')
-      .select('id, product_id, seller_id, buyer_id, buyer_email, amount, platform_fee, net_amount, currency');
+      .select('id, product_id, seller_id, buyer_id, buyer_email, amount, platform_fee, net_amount, currency, discount_amount');
     if (data?.[0]) newlyCompleted.push(data[0] as CompletedOrder);
   }
 
@@ -196,6 +197,9 @@ export async function handleCartCheckoutCompleted(session: Stripe.Checkout.Sessi
 
   return { fabricOrderId };
 }
+
+const discountFor = (orders: CompletedOrder[]) =>
+  orders.reduce((s, o) => s + Number(o.discount_amount || 0), 0);
 
 async function notifySellersAndAwardPoints(
   session: Stripe.Checkout.Session,
@@ -225,6 +229,10 @@ async function notifySellersAndAwardPoints(
         platformFee: sellerOrders.reduce((s, o) => s + Number(o.platform_fee || 0), 0),
         netAmount: sellerOrders.reduce((s, o) => s + Number(o.net_amount || 0), 0),
         buyerEmail: buyerEmail ?? undefined,
+        ...(discountFor(sellerOrders) > 0 &&
+          session.metadata?.discount_code && {
+            discountNote: `${session.metadata.discount_code} (−$${discountFor(sellerOrders).toFixed(2)})`,
+          }),
       });
     } catch (e) {
       console.error(`Seller notification failed for ${sellerId}:`, e);

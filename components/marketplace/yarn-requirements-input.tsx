@@ -182,11 +182,11 @@ export function YarnRequirementsInput({
 
 /** "What kind of pattern is this?" picker for the sell and edit forms. */
 export function CraftPicker({ value, onChange }: { value: Craft; onChange: (c: Craft) => void }) {
-  const options: Craft[] = ['sewing', 'knitting', 'crochet'];
+  const options: Craft[] = ['sewing', 'knitting', 'crochet', 'embroidery'];
   return (
     <div className="space-y-1">
       <Label>Pattern type</Label>
-      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Pattern type">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Pattern type">
         {options.map(c => (
           <button
             key={c}
