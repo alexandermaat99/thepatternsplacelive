@@ -11,6 +11,7 @@ Read this before adding or changing anything visual. If something you need isn't
 | Token | Value | Use for |
 |---|---|---|
 | `brand` | `#FC9CAA` | Large pink **fills** only: the feedback bubble and the profile nudge (big text, white). |
+| `brand-glass` | pink at 70% | See-through pink for things that float over the page (feedback bubble, profile nudge), so they feel less intrusive. |
 | `brand-hover` | `#FA8396` | Hover or pressed state of a pink fill. |
 | `brand-ink` | `#E11D48` | Pink **text**, links and icons on white (4.7:1, readable). |
 | `brand-soft` | `#FFF1F2` | Pale pink background behind a section or soft tag. |

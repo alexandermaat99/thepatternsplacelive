@@ -14,6 +14,7 @@ export default {
         // The one brand pink. See docs/STYLE_GUIDE.md before adding any other pink.
         brand: {
           DEFAULT: "#FC9CAA", // fills: tags, badges, bubbles, banners (white text on top)
+          glass: "rgb(251 113 133 / 0.7)", // see-through pink for floating things (feedback bubble, nudge)
           hover: "#FA8396", // hover/pressed state of a brand fill
           ink: "#E11D48", // pink text, links and icons on white (readable: 4.7:1 on white)
           soft: "#FFF1F2", // pale pink background tint
