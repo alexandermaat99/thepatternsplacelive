@@ -78,7 +78,7 @@ export function FabricDetailView({
                 Held in a checkout
               </p>
             ) : soldOut ? (
-              <p className="inline-flex items-center rounded-md bg-brand px-2.5 py-1 text-sm font-semibold text-white">
+              <p className="inline-flex items-center rounded-md bg-brand-soft text-brand-deep border border-brand-line px-2.5 py-1 text-sm font-semibold">
                 Sold out
               </p>
             ) : null}

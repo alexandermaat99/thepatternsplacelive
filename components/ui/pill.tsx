@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
  * rounded-full, flat, no tilt, no dashed "stitching".
  */
 const VARIANTS = {
-  brand: 'bg-brand text-white',
+  brand: 'bg-brand-soft text-brand-deep border border-brand-line',
   soft: 'bg-brand-soft text-brand-ink border border-brand-line',
   neutral: 'bg-muted text-muted-foreground',
   success: 'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-200 dark:border-emerald-800',

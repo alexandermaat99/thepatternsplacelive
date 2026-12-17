@@ -10,7 +10,7 @@ Read this before adding or changing anything visual. If something you need isn't
 ## Color
 | Token | Value | Use for |
 |---|---|---|
-| `brand` | `#FC9CAA` | Pink **fills**: tags, badges, the feedback bubble, nudges and banners. Always with **white** text. |
+| `brand` | `#FC9CAA` | Large pink **fills** only: the feedback bubble and the profile nudge (big text, white). |
 | `brand-hover` | `#FA8396` | Hover or pressed state of a pink fill. |
 | `brand-ink` | `#E11D48` | Pink **text**, links and icons on white (4.7:1, readable). |
 | `brand-soft` | `#FFF1F2` | Pale pink background behind a section or soft tag. |
@@ -36,6 +36,7 @@ Read this before adding or changing anything visual. If something you need isn't
 - Use `<Pill>` (`components/ui/pill.tsx`):
   - `rounded-full`, small text, **no tilt, no dashes, no uppercase tracking**;
   - variants: `brand`, `soft`, `neutral`, `success`, `founding`.
+  - **Pink tags and badges are soft:** `bg-brand-soft text-brand-deep border-brand-line` (readable, 5.8:1+). Never small white text on `bg-brand` (2:1, too hard to read).
 - An icon in a pill: 12–14px lucide icon, same color as the text.
 - Status strips on cards ("Draft", "Hidden by admin") stay as full-width strips along the bottom of the photo.
 

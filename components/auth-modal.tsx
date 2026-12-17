@@ -342,7 +342,7 @@ export function AuthModal({
         {isLoading ? 'Creating account...' : 'Create Account'}
       </Button>
       <div className="flex justify-center pt-1">
-        <Badge className="bg-brand hover:bg-brand text-white border-0">
+        <Badge className="bg-brand-soft text-brand-deep border border-brand-line hover:bg-brand-soft">
           <Award className="h-3 w-3 mr-1" />
           Get 20 Pattern Points when you sign up!
         </Badge>

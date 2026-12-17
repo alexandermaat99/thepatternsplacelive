@@ -69,7 +69,7 @@ export default function Home() {
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
             <div className="space-y-6">
               {/* One line on phones: shorter first word and slightly smaller text */}
-              <span className="inline-flex whitespace-nowrap rounded-full bg-brand px-3 py-1 text-[11px] font-medium text-white sm:text-xs">
+              <span className="inline-flex whitespace-nowrap rounded-full bg-brand-soft text-brand-deep border border-brand-line px-3 py-1 text-[11px] font-medium sm:text-xs">
                 <span className="sm:hidden">Indie</span>
                 <span className="hidden sm:inline">Independent</span>
                 &nbsp;designers · Human-made · Never used to train AI

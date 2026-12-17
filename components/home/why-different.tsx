@@ -61,7 +61,7 @@ export function WhyDifferent() {
         </div>
         {/* Tag floating above the corner (strongest parallax) */}
         <div className="pointer-events-none absolute -right-3 -top-4 [transform:translateZ(70px)]">
-          <span className="inline-flex rounded-full bg-brand px-3 py-1 text-xs font-medium text-white shadow-md">
+          <span className="inline-flex rounded-full bg-brand-soft text-brand-deep border border-brand-line px-3 py-1 text-xs font-medium shadow-md">
             Indie &amp; human-made
           </span>
         </div>
