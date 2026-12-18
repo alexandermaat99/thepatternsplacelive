@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { EmailTypoHint } from '@/components/email-typo-hint';
 import { useTurnstile } from '@/components/turnstile';
 import { friendlyAuthError } from '@/lib/auth-errors';
 import { createClient } from '@/lib/supabase/client';
@@ -278,7 +279,7 @@ export function AuthModal({
         <p className="text-sm text-red-500 bg-red-50 dark:bg-red-950/30 p-3 rounded-md">{error}</p>
       )}
       <Button type="submit" className="w-full h-11 font-medium" disabled={isLoading}>
-        {isLoading ? 'Signing in...' : 'Sign In'}
+        {captcha.checking ? 'Checking you’re not a bot…' : isLoading ? 'Signing in...' : 'Sign In'}
       </Button>
       <p className="text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{' '}
@@ -309,6 +310,7 @@ export function AuthModal({
           onChange={e => setEmail(e.target.value)}
           className="h-11"
         />
+        <EmailTypoHint email={email} onFix={setEmail} />
       </div>
       <div className="space-y-2">
         <Label htmlFor="signup-password">Password</Label>
@@ -339,7 +341,7 @@ export function AuthModal({
         <p className="text-sm text-red-500 bg-red-50 dark:bg-red-950/30 p-3 rounded-md">{error}</p>
       )}
       <Button type="submit" className="w-full h-11 font-medium" disabled={isLoading}>
-        {isLoading ? 'Creating account...' : 'Create Account'}
+        {captcha.checking ? 'Checking you’re not a bot…' : isLoading ? 'Creating account...' : 'Create Account'}
       </Button>
       <div className="flex justify-center pt-1">
         <Badge className="bg-brand-soft text-brand-deep border border-brand-line hover:bg-brand-soft">
@@ -382,7 +384,7 @@ export function AuthModal({
         <p className="text-sm text-red-500 bg-red-50 dark:bg-red-950/30 p-3 rounded-md">{error}</p>
       )}
       <Button type="submit" className="w-full h-11 font-medium" disabled={isLoading}>
-        {isLoading ? 'Sending...' : 'Send Reset Link'}
+        {captcha.checking ? 'Checking you’re not a bot…' : isLoading ? 'Sending...' : 'Send Reset Link'}
       </Button>
       <p className="text-center text-sm text-muted-foreground">
         Remember your password?{' '}

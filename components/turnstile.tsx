@@ -63,6 +63,9 @@ export function useTurnstile() {
   const [token, setToken] = useState<string | null>(null);
   const tokenRef = useRef<string | null>(null);
   const waiters = useRef<((t: string | null) => void)[]>([]);
+  // True while a submit is waiting for the check to finish, so forms can say
+  // "Checking you're not a bot…" instead of looking stuck.
+  const [checking, setChecking] = useState(false);
   const publish = useCallback((t: string | null) => {
     tokenRef.current = t;
     setToken(t);
@@ -71,6 +74,12 @@ export function useTurnstile() {
       waiters.current = [];
     }
   }, []);
+  /** The check failed outright (blocked script, network): stop waiting. */
+  const fail = useCallback(() => {
+    publish(null);
+    waiters.current.forEach(w => w(null));
+    waiters.current = [];
+  }, [publish]);
 
   useEffect(() => {
     if (!enabled || !container) return;
@@ -84,12 +93,12 @@ export function useTurnstile() {
           size: 'flexible',
           callback: (t: string) => publish(t),
           'expired-callback': () => publish(null),
-          'error-callback': () => publish(null),
+          'error-callback': () => fail(),
           'before-interactive-callback': () => setInteractive(true),
           'after-interactive-callback': () => setInteractive(false),
         });
       })
-      .catch(() => {});
+      .catch(() => fail());
     return () => {
       cancelled = true;
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current);
@@ -97,7 +106,7 @@ export function useTurnstile() {
       publish(null);
       setInteractive(false);
     };
-  }, [enabled, container, publish]);
+  }, [enabled, container, publish, fail]);
 
   const reset = useCallback(() => {
     if (!enabled) return;
@@ -107,20 +116,25 @@ export function useTurnstile() {
 
   /**
    * The current token, waiting up to `maxWaitMs` if one is still being issued.
-   * Never blocks a submit: if the check is blocked (ad blocker) or still busy,
-   * resolves undefined and Supabase decides (it only rejects when CAPTCHA is on).
+   * The check can take 5+ seconds on a fresh page load, so a quick submit
+   * (password manager autofill) waits for it rather than failing. If the
+   * check is blocked (ad blocker) or errors, resolves undefined right away and
+   * Supabase decides (it only rejects when CAPTCHA is on).
    */
   const getToken = useCallback(
-    (maxWaitMs = 4000): Promise<string | undefined> => {
+    (maxWaitMs = 20000): Promise<string | undefined> => {
       if (!enabled) return Promise.resolve(undefined);
       if (tokenRef.current) return Promise.resolve(tokenRef.current);
+      setChecking(true);
       return new Promise(resolve => {
         const timer = setTimeout(() => {
           waiters.current = waiters.current.filter(w => w !== done);
+          setChecking(false);
           resolve(undefined);
         }, maxWaitMs);
         const done = (t: string | null) => {
           clearTimeout(timer);
+          setChecking(false);
           resolve(t ?? undefined);
         };
         waiters.current.push(done);
@@ -134,6 +148,8 @@ export function useTurnstile() {
     token: enabled ? (token ?? undefined) : undefined,
     getToken,
     reset,
+    /** A submit is waiting for the bot check. */
+    checking,
     // Out of the layout (so no empty gap) until the box is shown, then full
     // width with rounded corners to match the form fields.
     widget: enabled ? (
