@@ -1,6 +1,7 @@
 'use client';
 
 import { safeRedirectPath } from '@/lib/safe-redirect';
+import { EmailTypoHint } from '@/components/email-typo-hint';
 import { useTurnstile } from '@/components/turnstile';
 import { friendlyAuthError } from '@/lib/auth-errors';
 import { cn } from '@/lib/utils';
@@ -296,6 +297,7 @@ export function SignUpForm({ className, ...props }: React.ComponentPropsWithoutR
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                 />
+                <EmailTypoHint email={email} onFix={setEmail} />
               </div>
               <div className="grid gap-2">
                 <div className="flex items-center">
@@ -326,7 +328,7 @@ export function SignUpForm({ className, ...props }: React.ComponentPropsWithoutR
               {captcha.widget}
               {error && <p className="text-sm text-red-500">{error}</p>}
               <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Creating an account...' : 'Sign up'}
+                {captcha.checking ? 'Checking you’re not a bot…' : isLoading ? 'Creating an account...' : 'Sign up'}
               </Button>
               <div className="flex justify-center pt-2">
                 <Badge className="bg-brand-soft text-brand-deep border border-brand-line hover:bg-brand-soft">
